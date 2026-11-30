@@ -219,6 +219,51 @@ pub fn set_region(window: &slint::Window, rect: Option<(i32, i32, i32, i32)>) ->
     }
 }
 
+/// Pasang region native berbentuk pill rounded (bukan bounding rectangle persegi).
+/// Dipakai pada dock Floating supaya sudut transparan di luar bentuk visual tidak ikut memblokir klik.
+pub fn set_rounded_region(
+    window: &slint::Window,
+    rect: Option<(i32, i32, i32, i32)>,
+    radius: i32,
+) -> bool {
+    #[cfg(windows)]
+    {
+        use slint::winit_030::winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        use slint::winit_030::WinitWindowAccessor;
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, DeleteObject, SetWindowRgn};
+        let raw = window
+            .with_winit_window(|win| match win.window_handle().map(|h| h.as_raw()) {
+                Ok(RawWindowHandle::Win32(h)) => Some(h.hwnd.get()),
+                _ => None,
+            })
+            .flatten();
+        if let Some(raw) = raw {
+            unsafe {
+                let hwnd = HWND(raw as *mut core::ffi::c_void);
+                no_border(hwnd);
+                let region = rect.map(|(x, y, w, h)| {
+                    let corner = radius.max(1).saturating_mul(2).min(w.max(1)).min(h.max(1));
+                    CreateRoundRectRgn(x, y, x + w, y + h, corner, corner)
+                });
+                let ok = SetWindowRgn(hwnd, region, true) != 0;
+                if !ok {
+                    if let Some(region) = region {
+                        let _ = DeleteObject(region.into());
+                    }
+                }
+                return ok;
+            }
+        }
+        false
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (window, rect, radius);
+        false
+    }
+}
+
 /// Mulai drag jendela native dari area judul kustom. Dipakai jendela Pengaturan tanpa title bar Windows.
 pub fn begin_window_drag(window: &slint::Window) -> bool {
     #[cfg(windows)]
