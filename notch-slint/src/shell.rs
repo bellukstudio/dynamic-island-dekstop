@@ -81,7 +81,11 @@ impl Shell {
             let message_origin_width = if win.get_idle_clock() { 300.0 }
                 else if win.get_media_active() && win.get_media_playing() { 220.0 }
                 else { 130.0 };
-            let body_w = if vertical_reveal { message_origin_width }
+            // Saat pesan ditutup, flag sumber (device/HUD/greeting) sudah false,
+            // tetapi visual masih memakai lebar asal mini-player sampai transisi selesai.
+            let closing_inline = win.get_message_animation_active() && win.get_message_exiting();
+            let retained_message_kind = win.get_message_native_kind();
+            let body_w = if vertical_reveal || closing_inline { message_origin_width }
                 else if device_notice { 340.0 }
                 else if hud { 300.0 }
                 else if greeting { 385.0 }
@@ -91,7 +95,22 @@ impl Shell {
                 else if win.get_media_mini() { 220.0 }
                 else { 130.0 };
             let greeting_exit = greeting && win.get_greeting_animation_active() && win.get_greeting_exiting();
-            let body_h = if device_notice { 74.0 } else if hud { 52.0 } else if greeting { if greeting_exit { 93.0 } else { 75.0 } } else if adhan || meeting_notice { 34.0 } else if nudge_inline { if compact_nudge_media { 40.0 } else { 68.0 } } else if dock == Dock::Top { 26.0 } else { 34.0 };
+            let retained_body_h = match retained_message_kind {
+                8 => 74.0, // Device notice
+                7 => 52.0, // HUD
+                6 | 5 => 34.0, // Adhan / meeting
+                4 => 75.0, // Greeting
+                3 => if win.get_message_native_compact() { 40.0 } else { 68.0 }, // Conversation / Focus
+                2 => 68.0, // Reminder
+                _ => if dock == Dock::Top { 26.0 } else { 34.0 },
+            };
+            let body_h = if closing_inline { retained_body_h }
+                else if device_notice { 74.0 }
+                else if hud { 52.0 }
+                else if greeting { if greeting_exit { 93.0 } else { 75.0 } }
+                else if adhan || meeting_notice { 34.0 }
+                else if nudge_inline { if compact_nudge_media { 40.0 } else { 68.0 } }
+                else if dock == Dock::Top { 26.0 } else { 34.0 };
             // Telinga atas menjulur 10 px di kiri dan kanan badan pill.
             // Masukkan keduanya ke native hit-test region agar hover tidak putus di area telinga.
             let ear_extension = if dock == Dock::Top { 20.0 } else { 0.0 };
