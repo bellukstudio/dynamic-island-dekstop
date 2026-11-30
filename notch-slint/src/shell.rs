@@ -172,7 +172,25 @@ impl Shell {
         } else {
             Some((0, 0, size.0 as i32, size.1 as i32))
         };
-        platform::set_region(w, region);
+        let compact_horizontal_window = matches!(
+            requested_size,
+            COLLAPSED | GREETING_INLINE | COLLAPSED_HUD | COLLAPSED_DEVICE | COLLAPSED_CLOCK
+        );
+        if dock == Dock::Floating && compact_horizontal_window {
+            // SetWindowRgn yang persegi menangkap sudut transparan di luar pill.
+            // Radius harus sejalan dengan bentuk UI tiap overlay, serta dikalikan DPI + skala UI.
+            let logical_radius = if device_notice { 37.0 }
+                else if hud { 26.0 }
+                else if greeting { 17.0 }
+                else if adhan { 17.0 }
+                else if nudge_inline { 24.0 }
+                else { 17.0 };
+            let radius = (logical_radius * win.window().scale_factor()
+                * win.get_ui_scale().clamp(0.5, 1.5)).round() as i32;
+            platform::set_rounded_region(w, region, radius);
+        } else {
+            platform::set_region(w, region);
+        }
     }
 
     /// Posisi layar, dock, dan ukuran fisik jendela untuk `size` (piksel logis), tanpa menerapkannya.
