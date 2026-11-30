@@ -432,8 +432,14 @@ fn main() -> Result<(), slint::PlatformError> {
                 // jendela lama tetap menangkap klik di area transparan selama 760 ms.
                 shell.place(&w, COLLAPSED);
             } else {
-                // Saat pesan ditutup, tahan native region selama dua tahap animasi keluar (420 + 260 ms).
-                // Setelah itu hitung ulang state terbaru agar timer lama tidak memotong pesan baru.
+                // Saat sumber pesan dinonaktifkan, UI masih menampilkan snapshot pesan selama animasi keluar.
+                // Perbarui hit-test sekarang memakai ukuran asal + tinggi snapshot agar native region tidak
+                // tertinggal selebar kartu target (300–360 px) ketika pill sudah mulai menyempit ke 130/220 px.
+                if w.get_message_animation_active() && w.get_message_exiting() {
+                    shell.place(&w, COLLAPSED);
+                }
+                // Setelah dua tahap animasi keluar selesai, hitung ulang state terbaru agar timer lama
+                // tidak memotong pesan baru atau mempertahankan ukuran native yang terlalu besar.
                 let weak_later = weak.clone();
                 let shell_later = shell.clone();
                 Timer::single_shot(Duration::from_millis(760), move || {
