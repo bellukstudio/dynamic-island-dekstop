@@ -71,7 +71,13 @@ impl Shell {
             let vertical_reveal = win.get_message_animation_active()
                 && win.get_message_entering()
                 && !win.get_message_expanding();
-            let body_w = if vertical_reveal { 26.0 }
+            // Pada fase reveal vertikal, Slint menahan lebar di ukuran asal (130/220/300 px)
+            // sambil menganimasikan tinggi dari 26 px ke tinggi kartu. Jangan gunakan 26 px
+            // sebagai lebar region native: itu memotong kapsul horizontal menjadi balok vertikal.
+            let message_origin_width = if win.get_idle_clock() { 300.0 }
+                else if win.get_media_mini() { 220.0 }
+                else { 130.0 };
+            let body_w = if vertical_reveal { message_origin_width }
                 else if device_notice { 340.0 }
                 else if hud { 300.0 }
                 else if greeting { 385.0 }
