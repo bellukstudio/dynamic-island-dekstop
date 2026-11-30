@@ -6913,8 +6913,10 @@ export component NotchWindow inherits Window {
                 animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
                 visible: (root.greeting-inline-visible && !root.expanded)
                     || self.opacity > 0.01 || (root.greeting-animation-active && root.greeting-exiting);
-                opacity: root.message-content-visible && (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-greeting
-                    ? 1.0 : (root.greeting-inline-visible && !root.expanded ? 1 : 0));
+                opacity: root.message-content-visible
+                    ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-greeting
+                        ? 1.0 : (root.greeting-inline-visible && !root.expanded ? 1.0 : 0.0))
+                    : 0.0;
                 animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
                 width: parent.width;
                 height: parent.height;
@@ -7076,8 +7078,10 @@ export component NotchWindow inherits Window {
                 y: 0px;
                 animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
                 visible: (root.hud-visible && root.dock < 2 && !root.expanded && !root.dragging) || self.opacity > 0.01;
-                opacity: root.message-content-visible && (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-hud
-                    ? 1.0 : (root.hud-visible && root.dock < 2 && !root.expanded && !root.dragging ? 1 : 0));
+                opacity: root.message-content-visible
+                    ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-hud
+                        ? 1.0 : (root.hud-visible && root.dock < 2 && !root.expanded && !root.dragging ? 1.0 : 0.0))
+                    : 0.0;
                 animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
                 width: parent.width; height: parent.height; clip: true;
                 HudPanel {
@@ -7092,8 +7096,10 @@ export component NotchWindow inherits Window {
                 y: 0px;
                 animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
                 visible: (root.adhan-active && !root.expanded && !root.dragging) || self.opacity > 0.01;
-                opacity: root.message-content-visible && (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-adhan
-                    ? 1.0 : (root.adhan-active && !root.expanded && !root.dragging ? 1 : 0));
+                opacity: root.message-content-visible
+                    ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-adhan
+                        ? 1.0 : (root.adhan-active && !root.expanded && !root.dragging ? 1.0 : 0.0))
+                    : 0.0;
                 animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 180ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
                 x: 0px;
                 width: parent.width;
@@ -7391,8 +7397,10 @@ export component NotchWindow inherits Window {
                 animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
                 visible: root.nudge-inline || self.opacity > 0.01
                     || (root.message-animation-active && root.message-exiting && root.dock < 2 && (root.message-is-nudge || root.message-is-reminder));
-                opacity: root.message-content-visible && (root.message-animation-active && root.message-exiting && !root.message-collapsing && (root.message-is-nudge || root.message-is-reminder)
-                    ? 1.0 : (root.nudge-inline ? 1 : 0));
+                opacity: root.message-content-visible
+                    ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && (root.message-is-nudge || root.message-is-reminder)
+                        ? 1.0 : (root.nudge-inline ? 1.0 : 0.0))
+                    : 0.0;
                 animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
                 width: parent.width;
                 height: parent.height;
@@ -7477,8 +7485,10 @@ export component NotchWindow inherits Window {
             y: 0px;
                 animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
             visible: root.device-notice-inline || self.opacity > 0.01;
-            opacity: root.message-content-visible && (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-device
-                ? 1.0 : (root.device-notice-inline ? 1.0 : 0.0));
+            opacity: root.message-content-visible
+                ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-device
+                    ? 1.0 : (root.device-notice-inline ? 1.0 : 0.0))
+                : 0.0;
             animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
             x: 0px;
             width: parent.width;
