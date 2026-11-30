@@ -3037,10 +3037,11 @@ fn main() -> Result<(), slint::PlatformError> {
                     w.set_greeting_speech_visible(false);
                     w.set_nudge_visible(false);
 
-                    // Jangan menciutkan native region sebelum greeting selesai bergerak ke bawah.
+                    // Animasi bersama greeting menutup dalam dua tahap: lebar 420 ms,
+                    // lalu tinggi 260 ms. Jangan resize native window di tengah transisi.
                     let weak_after_exit = weak.clone();
                     let shell_after_exit = shell_hide.clone();
-                    Timer::single_shot(Duration::from_millis(360), move || {
+                    Timer::single_shot(Duration::from_millis(760), move || {
                         if let Some(w) = weak_after_exit.upgrade() {
                             if w.get_expanded() { return; }
                             if was_inline {
@@ -4312,10 +4313,11 @@ fn main() -> Result<(), slint::PlatformError> {
                         w.set_greeting_speech_visible(false);
                         w.set_nudge_visible(false);
 
-                        // Pertahankan area render hingga transisi greeting selesai.
+                        // Animasi bersama greeting menutup dalam dua tahap: lebar 420 ms,
+                        // lalu tinggi 260 ms. Beri buffer 40 ms sebelum mengubah ukuran native.
                         let weak_after_exit = weak_hide.clone();
                         let shell_after_exit = shell_hide.clone();
-                        Timer::single_shot(Duration::from_millis(360), move || {
+                        Timer::single_shot(Duration::from_millis(760), move || {
                             if let Some(w) = weak_after_exit.upgrade() {
                                 if w.get_expanded() { return; }
                                 if was_inline {
