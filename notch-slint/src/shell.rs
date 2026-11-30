@@ -69,7 +69,7 @@ impl Shell {
             // mini-player memakai 220 px; status media-playing saja tidak memperlebar notch.
             // Tetap pertahankan lebar compact 220 px selama animasi keluar, saat
             // nudge-visible sudah false tetapi snapshot pesan masih sedang ditutup.
-            let compact_nudge_media = nudge_inline && win.get_media_active() && win.get_media_playing();
+            let compact_nudge_media = nudge_inline && win.get_media_playing();
             let vertical_reveal = win.get_message_animation_active()
                 && win.get_message_entering()
                 && !win.get_message_expanding();
@@ -210,6 +210,7 @@ impl Shell {
                 else if hud { 26.0 }
                 else if greeting { 17.0 }
                 else if adhan { 17.0 }
+                else if nudge_inline && compact_nudge_media { 20.0 }
                 else if nudge_inline { 24.0 }
                 else { 17.0 };
             let radius = (logical_radius * win.window().scale_factor()
