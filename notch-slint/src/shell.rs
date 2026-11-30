@@ -198,6 +198,14 @@ impl Shell {
         if dock == Dock::Floating && compact_horizontal_window {
             // SetWindowRgn yang persegi menangkap sudut transparan di luar pill.
             // Radius harus sejalan dengan bentuk UI tiap overlay, serta dikalikan DPI + skala UI.
+            let greeting = requested_size == GREETING_INLINE || win.get_greeting_inline_visible();
+            let adhan = win.get_adhan_active();
+            let hud = win.get_hud_visible();
+            let device_notice = win.get_device_notice_visible();
+            let nudge_inline = matches!(dock, Dock::Top | Dock::Floating)
+                && !win.get_expanded() && !win.get_dragging() && !greeting && !adhan
+                && !win.get_meeting_active()
+                && win.get_nudge_window_expanded();
             let logical_radius = if device_notice { 37.0 }
                 else if hud { 26.0 }
                 else if greeting { 17.0 }
@@ -485,7 +493,12 @@ pub(crate) fn window_needs_resize(w: &NotchWindow, size: (u32, u32)) -> bool {
         size
     };
     // Perbandingan ukuran native harus memakai skala UI yang sama dengan geometri aktual.
-    let logical_size = if matches!(size, COLLAPSED | GREETING_INLINE | COLLAPSED_DEVICE | COLLAPSED_HUD | COLLAPSED_CLOCK) {
+    let is_collapsed_family = size == COLLAPSED
+        || size == GREETING_INLINE
+        || size == COLLAPSED_DEVICE
+        || size == COLLAPSED_HUD
+        || size == COLLAPSED_CLOCK;
+    let logical_size = if is_collapsed_family {
         scaled_window_size(w, logical_size)
     } else {
         logical_size

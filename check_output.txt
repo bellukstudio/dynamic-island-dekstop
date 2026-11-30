@@ -1,0 +1,269 @@
+warning: unused import: `Document`
+ --> E:\Kumpulan Project\Node Js\notch\notch-tools\src\officepdf\pptx.rs:8:17
+  |
+8 | use roxmltree::{Document, Node};
+  |                 ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `full` is never used
+   --> E:\Kumpulan Project\Node Js\notch\notch-tools\src\officepdf\text.rs:496:12
+    |
+486 | impl Flow {
+    | --------- method in this implementation
+...
+496 |     pub fn full(&self) -> bool {
+    |            ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `lum` is never used
+   --> E:\Kumpulan Project\Node Js\notch\notch-tools\src\officepdf\util.rs:173:8
+    |
+173 | pub fn lum(c: Rgb, l: f32) -> Rgb {
+    |        ^^^
+
+warning: `notch-tools` (lib) generated 3 warnings (run `cargo fix --lib -p notch-tools` to apply 1 suggestion)
+warning: notch-slint@0.1.0: warning: Component is neither used nor exported
+warning: notch-slint@0.1.0:    --> E:\Kumpulan Project\Node Js\notch\notch-slint\ui\notch.slint:199:1
+warning: notch-slint@0.1.0:     |
+warning: notch-slint@0.1.0: 199 | / component StatBar inherits VerticalLayout {
+warning: notch-slint@0.1.0: 200 | |     in property <string> label;
+warning: notch-slint@0.1.0: 201 | |     in property <float> value;   // 0..100
+warning: notch-slint@0.1.0: 202 | |     in property <string> text;
+warning: notch-slint@0.1.0: ...   |
+warning: notch-slint@0.1.0: 221 | | }
+warning: notch-slint@0.1.0:     | |_^
+warning: unused imports: `compress_image_file`, `compress_jpeg`, and `compress_office_file`
+ --> src\compress.rs:1:48
+  |
+1 | pub use notch_tools::compress::{compress_file, compress_image_file, compress_jpeg, compress_office_file};
+  |                                                ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `convert_image`, `convert_office_to_pdf`, `convert_pdf_to_images`, and `convert_to_pdf`
+ --> src\convert.rs:2:24
+  |
+2 |     available_targets, convert_image, convert_image_with_quality, convert_office_to_pdf,
+  |                        ^^^^^^^^^^^^^                              ^^^^^^^^^^^^^^^^^^^^^
+3 |     convert_office_to_pdf_bytes, convert_pdf_to_images, convert_pdf_to_images_with_progress,
+  |                                  ^^^^^^^^^^^^^^^^^^^^^
+4 |     convert_to_pdf, convert_to_pdf_with_quality, default_target,
+  |     ^^^^^^^^^^^^^^
+
+warning: unused import: `Path`
+ --> src\android_mirror.rs:1:17
+  |
+1 | use std::path::{Path, PathBuf};
+  |                 ^^^^
+
+warning: unused import: `ComponentHandle`
+ --> src\media.rs:2:13
+  |
+2 | use slint::{ComponentHandle, Global, Image, Rgba8Pixel, SharedPixelBuffer, Weak};
+  |             ^^^^^^^^^^^^^^^
+
+warning: unnecessary parentheses around assigned value
+  --> src\media.rs:44:19
+   |
+44 |    let brightness=(0.2126*rf+0.7152*gf+0.0722*bf);
+   |                   ^                             ^
+   |
+   = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+   |
+44 -    let brightness=(0.2126*rf+0.7152*gf+0.0722*bf);
+44 +    let brightness=0.2126*rf+0.7152*gf+0.0722*bf;
+   |
+
+warning: unused variable: `at`
+  --> src\privacy.rs:64:25
+   |
+64 |         if let Some((_, at, value)) = cache.iter().find(|(name, at, _)| name == kind && at.elapsed() < TTL) {
+   |                         ^^ help: if this is intentional, prefix it with an underscore: `_at`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> src\shelf.rs:46:9
+   |
+46 |     let mut command = { let mut c = Command::new("explorer"); c.arg(path); c };
+   |         ----^^^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `p`
+  --> src\shelf.rs:54:9
+   |
+54 |     let p = Path::new(path);
+   |         ^ help: if this is intentional, prefix it with an underscore: `_p`
+
+warning: unused variable: `remaining`
+   --> src\convert_ui.rs:656:23
+    |
+656 |         let (removed, remaining) = {
+    |                       ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_remaining`
+
+warning: unused variable: `total`
+   --> src\convert_ui.rs:177:13
+    |
+177 |         let total = paths.len();
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_total`
+
+warning: unused variable: `running`
+   --> src\convert_ui.rs:648:9
+    |
+648 |     let running = convert_running.clone();
+    |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_running`
+
+warning: variable does not need to be mutable
+  --> src\device_notifications.rs:97:9
+   |
+97 |     let mut timer = Timer::default();
+   |         ----^^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: unreachable pattern
+   --> src\shell.rs:196:78
+    |
+196 |             COLLAPSED | GREETING_INLINE | COLLAPSED_HUD | COLLAPSED_DEVICE | COLLAPSED_CLOCK
+    |                                                           ----------------   ^^^^^^^^^^^^^^^ no value can reach this
+    |                                                           |
+    |                                                           matches all the relevant values
+    |
+    = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable pattern
+   --> src\shell.rs:496:107
+    |
+496 |     let logical_size = if matches!(size, COLLAPSED | GREETING_INLINE | COLLAPSED_DEVICE | COLLAPSED_HUD | COLLAPSED_CLOCK) {
+    |                                                                        ----------------                   ^^^^^^^^^^^^^^^ no value can reach this
+    |                                                                        |
+    |                                                                        matches all the relevant values
+
+warning: function `pick_and_copy` is never used
+  --> src\colorpick.rs:35:8
+   |
+35 | pub fn pick_and_copy() -> Result<Option<String>, String> {
+   |        ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `is_running` is never used
+  --> src\transfer.rs:64:12
+   |
+17 | impl TransferState {
+   | ------------------ method in this implementation
+...
+64 |     pub fn is_running(&self) -> bool { self.running.is_some() }
+   |            ^^^^^^^^^^
+
+warning: function `qr_svg` is never used
+   --> src\transfer_server.rs:274:8
+    |
+274 | pub fn qr_svg(text: &str) -> Option<String> {
+    |        ^^^^^^
+
+warning: struct `Mdns` is never constructed
+  --> src\android_adb.rs:30:12
+   |
+30 | pub struct Mdns {
+   |            ^^^^
+
+warning: function `parse_mdns` is never used
+   --> src\android_adb.rs:161:8
+    |
+161 | pub fn parse_mdns(text: &str) -> Vec<Mdns> {
+    |        ^^^^^^^^^^
+
+warning: methods `connect`, `pair`, `disconnect`, `mdns_check`, and `mdns_services` are never used
+   --> src\android_adb.rs:277:12
+    |
+221 | impl Adb {
+    | -------- methods in this implementation
+...
+277 |     pub fn connect(&self, addr: &str) -> Result<String, String> {
+    |            ^^^^^^^
+...
+284 |     pub fn pair(&self, addr: &str, code: &str) -> Result<String, String> {
+    |            ^^^^
+...
+291 |     pub fn disconnect(&self, addr: &str) {
+    |            ^^^^^^^^^^
+...
+296 |     pub fn mdns_check(&self) -> Result<String, String> {
+    |            ^^^^^^^^^^
+...
+303 |     pub fn mdns_services(&self) -> Result<Vec<Mdns>, String> {
+    |            ^^^^^^^^^^^^^
+
+warning: function `scrcpy_exists` is never used
+  --> src\android_mirror.rs:71:8
+   |
+71 | pub fn scrcpy_exists() -> bool { MirrorProcess::find_scrcpy().is_some() }
+   |        ^^^^^^^^^^^^^
+
+warning: function `greeting_text` is never used
+   --> src\speech.rs:136:8
+    |
+136 | pub fn greeting_text(mode: &str, custom_text: &str, hour: u32) -> Option<String> {
+    |        ^^^^^^^^^^^^^
+
+warning: function `pause_all` is never used
+   --> src\media.rs:414:8
+    |
+414 | pub fn pause_all()->usize{platform::pause_all()}
+    |        ^^^^^^^^^
+
+warning: function `resume_paused` is never used
+   --> src\media.rs:416:8
+    |
+416 | pub fn resume_paused(){platform::resume_paused();}
+    |        ^^^^^^^^^^^^^
+
+warning: function `format_convert_queue` is never used
+   --> src\convert_store.rs:192:15
+    |
+192 | pub(crate) fn format_convert_queue(queue: &std::collections::VecDeque<String>) -> String {
+    |               ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused `BOOL` that must be used
+   --> src\hud.rs:274:42
+    |
+274 | ...                   unsafe { ShowWindow(hwnd, SW_SHOWNA) };
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+    |
+274 |                                 unsafe { let _ = ShowWindow(hwnd, SW_SHOWNA); };
+    |                                          +++++++                            +
+
+warning: unused `BOOL` that must be used
+   --> src\hud.rs:290:34
+    |
+290 |                         unsafe { ShowWindow(hwnd, SW_HIDE) };
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: use `let _ = ...` to ignore the resulting value
+    |
+290 |                         unsafe { let _ = ShowWindow(hwnd, SW_HIDE); };
+    |                                  +++++++                          +
+
+warning: unused `BOOL` that must be used
+   --> src\hud.rs:303:38
+    |
+303 | ...                   unsafe { ShowWindow(hwnd, SW_HIDE) };
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: use `let _ = ...` to ignore the resulting value
+    |
+303 |                             unsafe { let _ = ShowWindow(hwnd, SW_HIDE); };
+    |                                      +++++++                          +
+
+warning: `notch-slint` (bin "notch-slint") generated 28 warnings (run `cargo fix --bin "notch-slint" -p notch-slint` to apply 12 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.28s
