@@ -295,8 +295,41 @@ fn main() -> Result<(), slint::PlatformError> {
         // Invalidate stale stage timers when a message closes or a new one starts.
         let message_motion_generation = Rc::new(Cell::new(0u64));
         let motion_generation = message_motion_generation.clone();
+        // Saat mini-player menghilang, tahan region Windows selama lebar visual 220px
+        // mengecil kembali ke orb. Generasi membatalkan timer lama bila musik diputar lagi.
+        let previous_media_mini = Rc::new(Cell::new(false));
+        let previous_media_mini_state = previous_media_mini.clone();
+        let media_mini_collapse_hold = Rc::new(Cell::new(false));
+        let media_mini_hold_state = media_mini_collapse_hold.clone();
+        let media_mini_generation = Rc::new(Cell::new(0u64));
+        let media_mini_generation_state = media_mini_generation.clone();
         win.on_region_layout_changed(move || {
             let Some(w) = weak.upgrade() else { return };
+            let media_mini_now = w.get_media_mini();
+            let media_mini_was = previous_media_mini_state.replace(media_mini_now);
+            if media_mini_was && !media_mini_now {
+                let generation = media_mini_generation_state.get().wrapping_add(1);
+                media_mini_generation_state.set(generation);
+                media_mini_hold_state.set(true);
+                w.set_media_mini_collapse_active(true);
+                let weak_collapse = weak.clone();
+                let shell_collapse = shell.clone();
+                let hold_collapse = media_mini_hold_state.clone();
+                let generation_collapse = media_mini_generation_state.clone();
+                Timer::single_shot(Duration::from_millis(450), move || {
+                    if generation_collapse.get() != generation { return; }
+                    let Some(w) = weak_collapse.upgrade() else { return };
+                    hold_collapse.set(false);
+                    w.set_media_mini_collapse_active(false);
+                    if !w.get_expanded() && !w.get_dragging() && !w.get_geometry_hold() {
+                        shell_collapse.place(&w, COLLAPSED);
+                    }
+                });
+            } else if media_mini_now && !media_mini_was && media_mini_hold_state.get() {
+                media_mini_generation_state.set(media_mini_generation_state.get().wrapping_add(1));
+                media_mini_hold_state.set(false);
+                w.set_media_mini_collapse_active(false);
+            }
             let can_render_overlay = !w.get_expanded() && !w.get_dragging() && !w.get_geometry_hold();
             let overlay_kind = if w.get_device_notice_visible() {
                 8
@@ -426,6 +459,8 @@ fn main() -> Result<(), slint::PlatformError> {
                     // Resize tersinkron menjaga badan pill dan kedua telinga tetap berada dalam window.
                     shrink_window_synced(weak.clone(), shell.clone());
                 }
+            } else if media_mini_hold_state.get() && !w.get_media_mini() {
+                // Visual mini-player masih mengecil; jangan potong lebarnya dengan region orb terlalu dini.
             } else if !w.get_message_animation_active() && !w.get_greeting_animation_active() {
                 // Tidak ada overlay/transisi: sinkronkan ukuran dan hit-test langsung.
                 // Ini penting saat media-active/media-playing berubah; jangan biarkan region
