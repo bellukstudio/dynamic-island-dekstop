@@ -12,7 +12,7 @@ pub(crate) struct ConvertHandles {
     pub preview_dpi: Rc<Cell<u32>>,
 }
 
-pub(crate) fn setup(win: &NotchWindow) -> ConvertHandles {
+pub(crate) fn setup(win: &ConvertWindow) -> ConvertHandles {
 let convert_selected_paths = Rc::new(RefCell::new(Vec::<String>::new()));
 let convert_preview_page = Rc::new(Cell::new(0usize));
 let convert_preview_dpi = Rc::new(Cell::new(110u32));
@@ -743,6 +743,60 @@ win.set_convert_overrides_text(load_convert_overrides().into());
         } else if let Some(w) = weak.upgrade() {
             w.set_convert_status("Belum ada hasil konversi berhasil di riwayat".into());
         }
+    });
+}
+
+{
+    // Jendela Convert berdiri sendiri, jadi file drop diterima langsung oleh native window ini.
+    let weak = win.as_weak();
+    let selected_paths = convert_selected_paths.clone();
+    let last_output = convert_last_output.clone();
+    let running = convert_running.clone();
+    let preview_page = convert_preview_page.clone();
+    let preview_path = convert_preview_path.clone();
+    let preview_dpi = convert_preview_dpi.clone();
+    let weak_preview = weak.clone();
+    win.window().on_winit_window_event(move |_window, event| {
+        if let winit::event::WindowEvent::DroppedFile(path) = event {
+            if running.load(std::sync::atomic::Ordering::Acquire) {
+                if let Some(w) = weak.upgrade() {
+                    w.set_convert_status("Selesaikan atau batalkan batch sebelum menambahkan file".into());
+                }
+                return EventResult::Propagate;
+            }
+            if !path.is_file() {
+                return EventResult::Propagate;
+            }
+            if convert::available_targets(path).is_empty() {
+                if let Some(w) = weak.upgrade() {
+                    w.set_convert_status(format!("Format file tidak didukung: {}", path.display()).into());
+                }
+                return EventResult::Propagate;
+            }
+            let raw = path.to_string_lossy().to_string();
+            let mut selected = selected_paths.borrow_mut();
+            if !selected.iter().any(|existing| existing.eq_ignore_ascii_case(&raw)) {
+                selected.push(raw.clone());
+            }
+            let paths = selected.clone();
+            drop(selected);
+            *last_output.lock().unwrap_or_else(|error| error.into_inner()) = None;
+            if let Some(w) = weak.upgrade() {
+                w.set_convert_selected_path(paths.first().cloned().unwrap_or(raw).into());
+                w.set_convert_files_text(format_convert_selection(&paths).into());
+                if let Some(first) = paths.first() {
+                    preview_page.set(0);
+                    *preview_path.borrow_mut() = first.clone();
+                    w.set_convert_preview_page_text("Memuat preview…".into());
+                    request_convert_document_preview(weak_preview.clone(), first.clone(), 0, preview_dpi.get());
+                }
+                w.set_convert_result_preview(Image::default());
+                w.set_convert_history_text(format_convert_history().into());
+                w.set_convert_progress_text("".into());
+                w.set_convert_status(format!("{} file ditambahkan dari Windows Explorer", paths.len()).into());
+            }
+        }
+        EventResult::Propagate
     });
 }
 
