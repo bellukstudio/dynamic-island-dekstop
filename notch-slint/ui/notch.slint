@@ -3095,8 +3095,8 @@ component SpeechBubble inherits Rectangle {
     changed emoji => { if (root.shown && !root.motion-exiting) { root.last-emoji = root.emoji; } }
     changed emoji-image => { if (root.shown && !root.motion-exiting) { root.last-emoji-image = root.emoji-image; } }
     changed emoji-image-available => { if (root.shown && !root.motion-exiting) { root.last-emoji-image-available = root.emoji-image-available; } }
-    // Bubble mulai dari lebar kapsul dock. Tinggi membuka isi dari atas ke bawah,
-    // lalu lebar berkembang; penutupan membalik urutannya dengan tepi atas tetap.
+    // Bubble memulai transisi sebagai orb bulat 36px, lalu membuka tinggi dan melebar mengikuti konten.
+    // Saat menutup, lebar kembali ke diameter orb, tinggi menyusul, lalu orb memudar.
     width: root.motion-exiting
         ? root.resting-width
         : (root.shown
