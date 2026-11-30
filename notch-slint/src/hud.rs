@@ -7,8 +7,11 @@ const HUD_VISIBLE_MS: u64 = 1_500;
 fn publish(window: &Weak<NotchWindow>, kind: &'static str, value: u8, muted: bool) {
     let weak = window.clone();
     let _ = weak.upgrade_in_event_loop(move |w| {
-        // HUD tidak boleh menimpa hub, Adzan, greeting, atau pesan prioritas lain.
+        // HUD tidak boleh menimpa hub, Adzan, greeting, atau kartu perangkat.
+        // Saat jack audio tersambung, Windows dapat sekaligus melaporkan perubahan endpoint volume;
+        // abaikan HUD tersebut agar tidak menggambar panel kedua di atas kartu Earphone kabel.
         if w.get_expanded()
+            || w.get_device_notice_visible()
             || w.get_adhan_active()
             || w.get_nudge_visible()
             || w.get_reminder_alert_visible()
