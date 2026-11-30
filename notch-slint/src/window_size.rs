@@ -66,5 +66,5 @@ pub(crate) fn expanded_size(w: &NotchWindow) -> (u32, u32) {
 /// File yang dilepas ke notch masuk ke Shelf kecuali halaman Convert sedang terbuka (halaman itu punya antrean sendiri)
 /// atau halaman Shelf dimatikan di pengaturan. Dibaca langsung dari UI agar mengikuti perubahan pengaturan.
 pub(crate) fn shelf_accepts_drop(w: &NotchWindow) -> bool {
-    !(w.get_expanded() && w.get_page_id() == "convert") && w.get_active_pages().iter().any(|p| p == "shelf")
+    w.get_active_pages().iter().any(|p| p == "shelf")
 }
