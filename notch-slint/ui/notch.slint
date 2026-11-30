@@ -6871,6 +6871,11 @@ export component NotchWindow inherits Window {
                 height: parent.height;
                 clip: true;
                 background: Theme.body;
+                // Greeting dock Top tetap rata karena menempel tepi layar.
+                // Dock Floating harus membulat di semua sudut; sebelumnya hanya sudut bawah
+                // yang diberi radius sehingga layer greeting menutupi radius pill induknya.
+                border-top-left-radius: root.dock == 1 ? 38px : 0px;
+                border-top-right-radius: root.dock == 1 ? 38px : 0px;
                 border-bottom-left-radius: 38px;
                 border-bottom-right-radius: 38px;
                 // Isi disusun dengan koordinat tetap di dalam pil 385 x 75 px.
