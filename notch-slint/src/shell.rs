@@ -73,10 +73,11 @@ impl Shell {
             let vertical_reveal = win.get_message_animation_active()
                 && win.get_message_entering()
                 && !win.get_message_expanding();
-            // Pada fase orb awal, Slint menyusutkan mini-player/jam ke diameter kecil selama 220ms.
-            // Native region mempertahankan lebar sumber tersebut sampai fase orb selesai agar gambar
-            // tidak terpotong oleh SetWindowRgn sebelum animasi visual mencapai diameter akhirnya.
-            let orb_width = if dock == Dock::Top { 26.0 } else { 34.0 };
+            // Bentuk compact mengikuti docking: dock atas memakai orb 26 px dengan telinga,
+            // sedangkan mode floating mempertahankan pill horizontal 130 x 34 px.
+            // Native region mengikuti lebar bentuk agar animasi tidak terpotong oleh SetWindowRgn.
+            let orb_width = if dock == Dock::Top { 26.0 } else { 130.0 };
+            let orb_height = if dock == Dock::Top { 26.0 } else { 34.0 };
             // Mini-player/jam yang sudah tampil diperkecil ke diameter orb sebelum kartu masuk.
             let collapse_from_width = if win.get_idle_clock() { 300.0 }
                 else if (win.get_media_active() && win.get_media_playing()) || win.get_media_mini_collapse_active() { 220.0 }
@@ -117,7 +118,7 @@ impl Shell {
                 _ => if dock == Dock::Top { 26.0 } else { 34.0 },
             };
             let body_h = if vertical_reveal || (closing_inline && win.get_message_collapsing()) {
-                    orb_width
+                    orb_height
                 } else if closing_inline { retained_body_h }
                 else if device_notice { 74.0 }
                 else if hud { 52.0 }
