@@ -631,8 +631,12 @@ while ($true) {
                 let Ok(connector_count) = topology.GetConnectorCount() else { continue };
 
                 for connector_index in 0..connector_count {
-                    let Ok(connector) = topology.GetConnector(connector_index) else { continue };
-                    let Ok(part) = connector.cast::<IPart>() else { continue };
+                    // Connector yang diperoleh dari topology endpoint adalah sisi endpoint.
+                    // Deskripsi jack fisik berada di sisi adapter, jadi wajib menyeberang
+                    // ke connector pasangannya sebelum mengaktifkan IKsJackDescription.
+                    let Ok(endpoint_connector) = topology.GetConnector(connector_index) else { continue };
+                    let Ok(adapter_connector) = endpoint_connector.GetConnectedTo() else { continue };
+                    let Ok(part) = adapter_connector.cast::<IPart>() else { continue };
                     let Some(jack_description) = activate_part_interface::<IKsJackDescription>(&part) else {
                         continue;
                     };
