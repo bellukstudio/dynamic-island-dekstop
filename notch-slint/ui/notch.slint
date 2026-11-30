@@ -5203,6 +5203,156 @@ component ConvertPage inherits VerticalLayout {
         }
     }
 }
+
+
+// Jendela Convert mandiri: memakai ConvertPage dan callback yang sama dengan halaman lama,
+// tetapi berada di window native terpisah seperti implementasi Tauri (840 x 660).
+export component ConvertWindow inherits Window {
+    title: "Convert";
+    no-frame: true;
+    always-on-top: false;
+    background: transparent;
+    preferred-width: 840px;
+    preferred-height: 660px;
+    min-width: 760px;
+    min-height: 580px;
+
+    in property <string> convert-selected-path: "";
+    in property <string> convert-overrides-text: "";
+    in property <string> convert-status: "Pilih file untuk dikonversi";
+    in property <string> convert-progress-text: "";
+    in property <float> convert-progress-value: 0;
+    in property <string> convert-preview-page-text: "Halaman 1 / 1";
+    in property <string> convert-preview-status: "";
+    in property <string> convert-preview-zoom-text: "110 DPI";
+    in property <int> convert-preview-total: 1;
+    in property <string> convert-eta-text: "";
+    in property <string> convert-queue-text: "Antrean kosong";
+    in property <string> convert-history-text: "Belum ada riwayat konversi";
+    in property <string> convert-files-text: "Belum ada file dipilih";
+    in property <string> convert-output-dir-text: "";
+    in property <image> convert-source-preview;
+    in property <image> convert-result-preview;
+
+    callback convert-run(string, string, string, string, string);
+    callback convert-pick();
+    callback convert-preview-prev();
+    callback convert-preview-next();
+    callback convert-preview-zoom-in();
+    callback convert-preview-zoom-out();
+    callback convert-reveal();
+    callback convert-cancel();
+    callback convert-pause();
+    callback convert-resume();
+    callback convert-clear-queue();
+    callback convert-remove-queue-file(string);
+    callback convert-retry-failed();
+    callback convert-retry-one-failed(string);
+    callback convert-cancel-one-file(string);
+    callback convert-add-files();
+    callback convert-move-queue-file(string, int);
+    callback convert-remove-finished();
+    callback convert-history-export();
+    callback convert-history-clear();
+    callback convert-output-dir-pick();
+    callback close-window();
+    callback begin-drag();
+
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: Theme.text.with-alpha(0.15);
+        background: Theme.body;
+        clip: true;
+
+        VerticalLayout {
+            spacing: 0px;
+            Rectangle {
+                height: 42px;
+                background: Theme.body;
+                HorizontalLayout {
+                    x: 14px;
+                    width: parent.width - 28px;
+                    height: parent.height;
+                    alignment: center;
+                    Text { text: "Convert"; color: Theme.text; font-size: 13px; font-weight: 750; vertical-alignment: center; }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text { text: "Ctrl + Alt + Shift + C"; color: Theme.text-faint; font-size: 9px; vertical-alignment: center; }
+                    RoundButton {
+                        size: 26px;
+                        commands: Icons.close;
+                        outline: true;
+                        clicked => { root.close-window(); }
+                    }
+                }
+                TouchArea {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width - 92px;
+                    height: parent.height;
+                    pressed => { root.begin-drag(); }
+                }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                width: parent.width;
+                background: transparent;
+                ConvertPage {
+                    width: parent.width;
+                    height: parent.height;
+                    file-path: root.convert-selected-path;
+                    overrides-text: root.convert-overrides-text;
+                    status: root.convert-status;
+                    history-text: root.convert-history-text;
+                    files-text: root.convert-files-text;
+                    output-dir-text: root.convert-output-dir-text;
+                    eta-text: root.convert-eta-text;
+                    queue-text: root.convert-queue-text;
+                    progress-value: root.convert-progress-value;
+                    progress-text: root.convert-progress-text;
+                    preview-page-text: root.convert-preview-page-text;
+                    preview-status: root.convert-preview-status;
+                    preview-zoom-text: root.convert-preview-zoom-text;
+                    source-preview: root.convert-source-preview;
+                    result-preview: root.convert-result-preview;
+                    run(path, format, quality, dpi, overrides) => { root.convert-run(path, format, quality, dpi, overrides); }
+                    pick-file => { root.convert-pick(); }
+                    preview-prev => { root.convert-preview-prev(); }
+                    preview-next => { root.convert-preview-next(); }
+                    preview-zoom-in => { root.convert-preview-zoom-in(); }
+                    preview-zoom-out => { root.convert-preview-zoom-out(); }
+                    reveal => { root.convert-reveal(); }
+                    cancel => { root.convert-cancel(); }
+                    pause => { root.convert-pause(); }
+                    resume => { root.convert-resume(); }
+                    clear-queue => { root.convert-clear-queue(); }
+                    remove-queue-file(value) => { root.convert-remove-queue-file(value); }
+                    retry-failed => { root.convert-retry-failed(); }
+                    retry-one-failed(value) => { root.convert-retry-one-failed(value); }
+                    cancel-one-file(value) => { root.convert-cancel-one-file(value); }
+                    add-files => { root.convert-add-files(); }
+                    move-queue-file(value, direction) => { root.convert-move-queue-file(value, direction); }
+                    remove-finished => { root.convert-remove-finished(); }
+                    export-history => { root.convert-history-export(); }
+                    clear-history => { root.convert-history-clear(); }
+                    pick-output-dir => { root.convert-output-dir-pick(); }
+                }
+            }
+        }
+    }
+}
+
+component ConvertLauncherPage inherits VerticalLayout {
+    callback open();
+    alignment: center;
+    spacing: 10px;
+    Text { text: "Convert"; color: Theme.text; font-size: 18px; font-weight: 750; horizontal-alignment: center; }
+    Text { text: "Konversi gambar, PDF, dan dokumen Office di jendela terpisah."; color: Theme.text-dim; font-size: 11px; horizontal-alignment: center; }
+    Chip { label: "Buka Convert"; clicked => { root.open(); } }
+}
+
 component TransferPage inherits VerticalLayout {
     in property <string> status: "Server belum aktif";
     in property <string> address: "";
@@ -6602,6 +6752,7 @@ export component NotchWindow inherits Window {
     callback cal-select(int);
     callback holidays-ready();
     callback settings-save-shortcuts(string, string, string, string);
+    callback open-convert-window();
     callback compress-run(string);
     callback compress-pick();
     callback convert-run(string, string, string, string, string);
@@ -7193,43 +7344,8 @@ export component NotchWindow inherits Window {
                         add-files => { root.transfer-add-files(); }
                         open-inbox => { root.transfer-open-inbox(); }
                     }
-                    if root.page-id == "convert": ConvertPage {
-                        file-path: root.convert-selected-path;
-                        overrides-text: root.convert-overrides-text;
-                        status: root.convert-status;
-                        history-text: root.convert-history-text;
-                        files-text: root.convert-files-text;
-                        output-dir-text: root.convert-output-dir-text;
-                        eta-text: root.convert-eta-text;
-                        queue-text: root.convert-queue-text;
-                        progress-value: root.convert-progress-value;
-                        progress-text: root.convert-progress-text;
-                        preview-page-text: root.convert-preview-page-text;
-                        preview-status: root.convert-preview-status;
-                        preview-zoom-text: root.convert-preview-zoom-text;
-                        source-preview: root.convert-source-preview;
-                        result-preview: root.convert-result-preview;
-                        run(path, format, quality, dpi, overrides) => { root.convert-run(path, format, quality, dpi, overrides); }
-                        pick-file => { root.convert-pick(); }
-                        preview-prev => { root.convert-preview-prev(); }
-                        preview-next => { root.convert-preview-next(); }
-                        preview-zoom-in => { root.convert-preview-zoom-in(); }
-                        preview-zoom-out => { root.convert-preview-zoom-out(); }
-                        reveal => { root.convert-reveal(); }
-                        cancel => { root.convert-cancel(); }
-                        pause => { root.convert-pause(); }
-                        resume => { root.convert-resume(); }
-                        clear-queue => { root.convert-clear-queue(); }
-                        remove-queue-file(value) => { root.convert-remove-queue-file(value); }
-                        retry-failed => { root.convert-retry-failed(); }
-                        retry-one-failed(value) => { root.convert-retry-one-failed(value); }
-                        cancel-one-file(value) => { root.convert-cancel-one-file(value); }
-                        add-files => { root.convert-add-files(); }
-                        move-queue-file(value, direction) => { root.convert-move-queue-file(value, direction); }
-                        remove-finished => { root.convert-remove-finished(); }
-                        export-history => { root.convert-history-export(); }
-                        clear-history => { root.convert-history-clear(); }
-                        pick-output-dir => { root.convert-output-dir-pick(); }
+                    if root.page-id == "convert": ConvertLauncherPage {
+                        open => { root.open-convert-window(); }
                     }
                     if root.page-id == "compress": CompressPage {
                         status: root.compress-status;
