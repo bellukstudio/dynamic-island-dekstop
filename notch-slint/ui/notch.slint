@@ -5292,7 +5292,11 @@ export component ConvertWindow inherits Window {
                     y: 0px;
                     width: parent.width - 92px;
                     height: parent.height;
-                    pressed => { root.begin-drag(); }
+                    pointer-event(event) => {
+                        if (event.button == PointerEventButton.left && event.kind == PointerEventKind.down) {
+                            root.begin-drag();
+                        }
+                    }
                 }
             }
             Rectangle {
