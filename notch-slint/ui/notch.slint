@@ -5212,10 +5212,14 @@ export component ConvertWindow inherits Window {
     no-frame: true;
     always-on-top: false;
     background: transparent;
+    width: 840px;
+    height: 660px;
     preferred-width: 840px;
     preferred-height: 660px;
-    min-width: 760px;
-    min-height: 580px;
+    min-width: 840px;
+    max-width: 840px;
+    min-height: 660px;
+    max-height: 660px;
 
     in property <string> convert-selected-path: "";
     in property <string> convert-overrides-text: "";
