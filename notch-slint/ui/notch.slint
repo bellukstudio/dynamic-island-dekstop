@@ -3018,6 +3018,7 @@ component SpeechBubble inherits Rectangle {
     in property <bool> hud-muted: false;
     in property <bool> hud-pulse: false;
     in property <bool> compact: false;
+    in property <bool> media-change: false;
     in property <string> message;
     in property <string> detail;
     in property <string> emoji: "";
@@ -3036,6 +3037,7 @@ component SpeechBubble inherits Rectangle {
     property <length> exit-height: root.target-height;
     property <bool> last-hud: root.hud;
     property <bool> last-compact: root.compact;
+    property <bool> last-media-change: root.media-change;
     property <string> last-hud-kind: root.hud-kind;
     property <int> last-hud-value: root.hud-value;
     property <bool> last-hud-muted: root.hud-muted;
@@ -3047,6 +3049,7 @@ component SpeechBubble inherits Rectangle {
     property <bool> last-emoji-image-available: root.emoji-image-available;
     property <bool> visual-hud: root.motion-exiting ? root.last-hud : root.hud;
     property <bool> visual-compact: root.motion-exiting ? root.last-compact : root.compact;
+    property <bool> visual-media-change: root.motion-exiting ? root.last-media-change : root.media-change;
     property <length> visual-target-width: root.visual-hud ? 184px : (root.visual-compact ? 184px : 224px);
     property <string> visual-hud-kind: root.motion-exiting ? root.last-hud-kind : root.hud-kind;
     property <int> visual-hud-value: root.motion-exiting ? root.last-hud-value : root.hud-value;
@@ -3063,6 +3066,7 @@ component SpeechBubble inherits Rectangle {
             root.exit-height = root.target-height;
             root.last-hud = root.hud;
             root.last-compact = root.compact;
+            root.last-media-change = root.media-change;
             root.last-hud-kind = root.hud-kind;
             root.last-hud-value = root.hud-value;
             root.last-hud-muted = root.hud-muted;
@@ -3079,6 +3083,7 @@ component SpeechBubble inherits Rectangle {
     }
     changed hud => { if (root.shown && !root.motion-exiting) { root.last-hud = root.hud; } }
     changed compact => { if (root.shown && !root.motion-exiting) { root.last-compact = root.compact; } }
+    changed media-change => { if (root.shown && !root.motion-exiting) { root.last-media-change = root.media-change; } }
     changed hud-kind => { if (root.shown && !root.motion-exiting) { root.last-hud-kind = root.hud-kind; } }
     changed hud-value => { if (root.shown && !root.motion-exiting) { root.last-hud-value = root.hud-value; } }
     changed hud-muted => { if (root.shown && !root.motion-exiting) { root.last-hud-muted = root.hud-muted; } }
@@ -3124,7 +3129,7 @@ component SpeechBubble inherits Rectangle {
     // Konten mengikuti area yang sedang melebar; teks tidak boleh muncul di luar background
     // pada frame awal animasi (khususnya ketika lebar bubble masih mendekati nol).
     content := Rectangle {
-        out property <length> content-height: root.visual-hud ? 56px : ((root.visual-compact ? 7px : 10px) + msg.height + (root.visual-detail != "" && !root.visual-compact ? 3px + det.height : 0px) + (root.visual-compact ? 7px : 10px));
+        out property <length> content-height: root.visual-hud ? 56px : ((root.visual-compact ? 7px : 10px) + msg.height + (root.visual-detail != "" && (!root.visual-compact || root.visual-media-change) ? 3px + det.height : 0px) + (root.visual-compact ? 7px : 10px));
         // Tinggi mask mengikuti badan bubble: isi ikut terbuka dari atas ke bawah
         // dan tertutup kembali dari bawah ke atas tanpa fase tambahan yang terlambat.
         opacity: 1;
@@ -3141,9 +3146,9 @@ component SpeechBubble inherits Rectangle {
             y: root.visual-compact ? 8px : 11px;
             width: root.visual-compact ? 22px : 24px;
             height: root.visual-compact ? 22px : 24px;
-            emoji: root.visual-emoji;
+            emoji: root.visual-media-change ? "♫" : root.visual-emoji;
             rendered-image: root.visual-emoji-image;
-            rendered-image-available: root.visual-emoji-image-available;
+            rendered-image-available: !root.visual-media-change && root.visual-emoji-image-available;
         }
         msg := Text {
             x: (root.visual-hud || root.visual-emoji != "") ? 48px : (root.visual-compact ? 10px : 14px);
@@ -3154,19 +3159,20 @@ component SpeechBubble inherits Rectangle {
             color: #ffffff;
             font-size: 11px;
             font-weight: 600;
-            wrap: word-wrap;
-            overflow: clip;
+            wrap: root.visual-compact ? no-wrap : word-wrap;
+            overflow: root.visual-compact ? elide : clip;
         }
         det := Text {
-            x: root.visual-hud ? 48px : 14px;
+            x: root.visual-hud || root.visual-media-change ? 48px : 14px;
             y: root.visual-hud ? 30px : msg.y + msg.height + 3px;
-            width: Math.max(0px, root.visual-target-width - (root.visual-hud ? 60px : 28px));
-            height: root.visual-detail != "" && !root.visual-compact ? Math.min(self.preferred-height, 34px) : 0px;
+            width: Math.max(0px, root.visual-target-width - (root.visual-hud || root.visual-media-change ? 60px : 28px));
+            height: root.visual-detail != "" && (!root.visual-compact || root.visual-media-change)
+                ? Math.min(self.preferred-height, root.visual-compact ? 15px : 34px) : 0px;
             text: root.visual-detail;
             color: #c7c9d1;
-            font-size: 9.5px;
-            wrap: word-wrap;
-            overflow: clip;
+            font-size: root.visual-compact ? 9px : 9.5px;
+            wrap: root.visual-compact ? no-wrap : word-wrap;
+            overflow: root.visual-compact ? elide : clip;
         }
     }
     // Ekor membulat (isi dan garis berwarna sama, join berwarna sama) mengarah ke notch.
@@ -6335,6 +6341,7 @@ export component NotchWindow inherits Window {
     property <bool> message-is-reminder: false;
     property <bool> message-is-meeting: false;
     property <bool> message-is-compact-nudge: false;
+    property <bool> message-is-media-change: false;
     // Jenis/ukuran terakhir diekspos ke native hit-test agar ukuran region tidak memakai
     // target panel yang sudah disembunyikan ketika animasi keluar masih berlangsung.
     out property <int> message-native-kind: root.message-is-device ? 8
@@ -6384,6 +6391,7 @@ export component NotchWindow inherits Window {
     in property <bool> focus-companion-on-break-end: true;
     in property <string> focus-companion-save-status: "";
     in property <bool> nudge-visible: false;
+    in-out property <bool> nudge-media-change: false;
     in property <bool> greeting-inline-visible: false;
     in property <string> nudge-detail: "";
     in property <string> position-mode: "top";
@@ -6637,7 +6645,10 @@ export component NotchWindow inherits Window {
     changed idle-clock => { root.adhan-layout-changed(); root.region-layout-changed(); }
     changed media-active => { root.region-layout-changed(); }
     changed media-playing => { root.adhan-layout-changed(); root.region-layout-changed(); }
-    changed nudge-visible => { root.region-layout-changed(); }
+    changed nudge-visible => {
+        if (!root.nudge-visible) { root.nudge-media-change = false; }
+        root.region-layout-changed();
+    }
     changed reminder-alert-visible => { root.region-layout-changed(); }
     changed greeting-speech-visible => { root.region-layout-changed(); }
     changed greeting-animation-active => { root.region-layout-changed(); }
@@ -6660,6 +6671,7 @@ export component NotchWindow inherits Window {
             root.message-is-reminder = root.reminder-alert-visible;
             root.message-is-meeting = root.meeting-inline;
             root.message-is-compact-nudge = root.media-playing && root.nudge-visible;
+            root.message-is-media-change = root.nudge-media-change;
             root.message-nudge-text = root.nudge-message;
             root.message-nudge-detail = root.nudge-detail;
             root.message-reminder-text = root.reminder-alert-text;
@@ -7367,14 +7379,16 @@ export component NotchWindow inherits Window {
                     || (root.message-animation-active && root.message-exiting && root.message-is-nudge);
                 property <bool> compact-message: root.message-animation-active && root.message-exiting
                     ? root.message-is-compact-nudge : (root.media-playing && root.nudge-visible);
+                property <bool> media-change-message: root.message-animation-active && root.message-exiting
+                    ? root.message-is-media-change : root.nudge-media-change;
                 if self.nudge-message-visible: NudgeEmoji {
                     x: parent.compact-message ? 8px : 16px;
                     y: parent.compact-message ? 8px : 17px;
                     width: parent.compact-message ? 24px : 34px;
                     height: parent.compact-message ? 24px : 34px;
-                    emoji: root.message-animation-active && root.message-exiting ? root.message-nudge-emoji : root.nudge-emoji;
+                    emoji: parent.media-change-message ? "♫" : (root.message-animation-active && root.message-exiting ? root.message-nudge-emoji : root.nudge-emoji);
                     rendered-image: root.message-animation-active && root.message-exiting ? root.message-nudge-emoji-image : root.nudge-emoji-image;
-                    rendered-image-available: root.message-animation-active && root.message-exiting ? root.message-nudge-emoji-image-available : root.nudge-emoji-image-available;
+                    rendered-image-available: !parent.media-change-message && (root.message-animation-active && root.message-exiting ? root.message-nudge-emoji-image-available : root.nudge-emoji-image-available);
                 }
                 if !self.nudge-message-visible: Rectangle {
                     x: 16px; y: 17px; width: 34px; height: 34px;
@@ -7389,33 +7403,33 @@ export component NotchWindow inherits Window {
                 }
                 Text {
                     x: parent.compact-message ? 40px : 60px;
-                    y: parent.compact-message ? 5px : 9px;
+                    y: parent.media-change-message ? 4px : (parent.compact-message ? 5px : 9px);
                     width: parent.compact-message ? 170px : 212px;
-                    height: 30px;
+                    height: parent.media-change-message ? 16px : 30px;
                     text: root.message-animation-active && root.message-exiting
                         ? (root.message-is-nudge ? root.message-nudge-text : root.message-reminder-text)
                         : (root.nudge-visible ? root.nudge-message : root.reminder-alert-text);
                     color: Theme.text;
-                    font-size: 12px;
+                    font-size: parent.media-change-message ? 11px : 12px;
                     font-weight: 700;
                     vertical-alignment: center;
-                    wrap: word-wrap;
-                    overflow: clip;
+                    wrap: parent.compact-message ? no-wrap : word-wrap;
+                    overflow: parent.compact-message ? elide : clip;
                 }
                 Text {
-                    x: 60px;
-                    y: 40px;
-                    width: 212px;
-                    height: 20px;
-                    visible: !parent.compact-message;
+                    x: parent.compact-message ? 40px : 60px;
+                    y: parent.media-change-message ? 21px : 40px;
+                    width: parent.compact-message ? 170px : 212px;
+                    height: parent.media-change-message ? 14px : 20px;
+                    visible: !parent.compact-message || parent.media-change-message;
                     text: root.message-animation-active && root.message-exiting
                         ? (root.message-is-nudge ? root.message-nudge-detail : root.message-reminder-detail)
                         : (root.nudge-visible ? root.nudge-detail : root.reminder-alert-sub);
                     color: Theme.text-dim;
-                    font-size: 10px;
+                    font-size: parent.media-change-message ? 9px : 10px;
                     vertical-alignment: center;
-                    wrap: word-wrap;
-                    overflow: clip;
+                    wrap: parent.compact-message ? no-wrap : word-wrap;
+                    overflow: parent.compact-message ? elide : clip;
                 }
             }
 
@@ -7520,6 +7534,7 @@ export component NotchWindow inherits Window {
         hud-muted: root.hud-muted;
         hud-pulse: root.hud-icon-pulse;
         compact: root.media-playing && root.nudge-visible;
+        media-change: root.nudge-media-change;
         // Lebar target dimiliki SpeechBubble agar root.width bisa dianimasikan dari nol.
         // Jarak 11 px dari notch: ekor (sekitar 8,5 px) berakhir tepat di depan badan notch.
         x: root.dock == 3 ? pill.x + pill.width + 11px : (root.dock == 4 ? pill.x - 11px - self.width : (root.width - self.width) / 2);
@@ -7541,7 +7556,7 @@ export component NotchWindow inherits Window {
         tail-pos: root.dock >= 3 ? pill.y + pill.height / 2 - self.y : pill.x + pill.width / 2 - self.x;
         message: root.device-notice-visible ? root.device-notice-name : (root.hud-visible ? (root.hud-kind == "brightness" ? "Kecerahan" : "Volume") : (root.adhan-active ? ("Waktu " + root.adhan-prayer) : (root.meeting-finished != "" ? "Rapat selesai" : (root.greeting-speech-visible ? root.greeting-message : (root.nudge-visible ? root.nudge-message : root.reminder-alert-text)))));
         detail: root.device-notice-visible ? root.device-notice-detail : (root.hud-visible ? root.hud-value-text : (root.adhan-active ? "Adzan sedang diputar" : (root.meeting-finished != "" ? root.meeting-finished : (root.greeting-speech-visible ? root.greeting-detail : (root.nudge-visible ? root.nudge-detail : root.reminder-alert-sub)))));
-        emoji: root.hud-visible || root.device-notice-visible ? "" : (root.nudge-visible ? root.nudge-emoji : "");
+        emoji: root.hud-visible || root.device-notice-visible ? "" : (root.nudge-media-change ? "♫" : (root.nudge-visible ? root.nudge-emoji : ""));
         emoji-image: root.nudge-emoji-image;
         emoji-image-available: root.nudge-emoji-image-available;
     }
