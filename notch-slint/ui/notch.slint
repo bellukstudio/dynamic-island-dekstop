@@ -6628,6 +6628,7 @@ export component NotchWindow inherits Window {
     // Lebar badan notch menciut (adzan 220, musik/jam 220, biasa 130) menentukan area klik di Rust; hitung ulang tiap berubah.
     changed adhan-active => { root.adhan-layout-changed(); root.region-layout-changed(); }
     changed idle-clock => { root.adhan-layout-changed(); root.region-layout-changed(); }
+    changed media-active => { root.region-layout-changed(); }
     changed media-playing => { root.adhan-layout-changed(); root.region-layout-changed(); }
     changed nudge-visible => { root.region-layout-changed(); }
     changed reminder-alert-visible => { root.region-layout-changed(); }
@@ -6639,7 +6640,9 @@ export component NotchWindow inherits Window {
     changed message-entering => {
         root.region-layout-changed();
         if (root.message-entering) {
-            root.message-origin-width = (root.idle-clock ? 300px : (root.media-mini ? 220px : 130px)) * root.ui-scale;
+            // media-mini otomatis false saat inline message mulai. Gunakan state playback
+            // sumber agar animasi tetap berawal dari lebar mini-player 220 px, bukan 130 px.
+            root.message-origin-width = (root.idle-clock ? 300px : ((root.media-active && root.media-playing) ? 220px : 130px)) * root.ui-scale;
             root.message-origin-height = (root.dock == 0 ? 26px : 34px) * root.ui-scale;
             root.message-target-height = pill.target-message-height;
             root.message-is-device = root.device-notice-visible;
