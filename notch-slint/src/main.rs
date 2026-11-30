@@ -419,9 +419,11 @@ fn main() -> Result<(), slint::PlatformError> {
                 // Saat pesan muncul, perluas native region lebih dulu agar frame awal animasi tidak terpotong.
                 if !window_needs_resize(&w, size) {
                     shell.place(&w, size);
-                } else if w.get_hud_visible() && w.get_dock() < 2 {
-                    // HUD top membutuhkan tambahan ruang telinga. Gunakan jalur resize
-                    // tersinkron agar ukuran native benar sebelum fase melebar dimulai.
+                } else if w.get_dock() < 2
+                    && (w.get_hud_visible() || w.get_nudge_window_expanded())
+                {
+                    // HUD dan inline Conversation/Focus membutuhkan ruang native lebih lebar.
+                    // Resize tersinkron menjaga badan pill dan kedua telinga tetap berada dalam window.
                     shrink_window_synced(weak.clone(), shell.clone());
                 }
             } else {
