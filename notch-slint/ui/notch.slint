@@ -6700,6 +6700,7 @@ export component NotchWindow inherits Window {
     }
     changed message-expanding => { root.region-layout-changed(); }
     changed message-exiting => { root.region-layout-changed(); }
+    changed message-collapsing => { root.region-layout-changed(); }
     changed greeting-inline-visible => { root.region-layout-changed(); }
     changed meeting-finished => { root.region-layout-changed(); }
     changed hud-visible => { root.region-layout-changed(); }
