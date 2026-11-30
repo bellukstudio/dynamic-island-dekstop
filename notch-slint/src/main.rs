@@ -2782,8 +2782,22 @@ fn main() -> Result<(), slint::PlatformError> {
                 && w.get_meeting_finished().is_empty() && !w.get_adhan_active();
             if cfg.enabled && cooldown_ok && can_show {
                 if let Some((message, detail, _)) = pending_event.take() {
-                    w.set_nudge_message(message.into());
-                    w.set_nudge_detail(detail.into());
+                    let media_change = detail == "Conversation Moments · lagu berganti";
+                    w.set_nudge_media_change(media_change);
+                    if media_change {
+                        let title = w.get_media_title().to_string();
+                        let artist = w.get_media_artist().to_string();
+                        let track_detail = if artist.trim().is_empty() {
+                            title
+                        } else {
+                            format!("{title} · {artist}")
+                        };
+                        w.set_nudge_message("Lagu berganti".into());
+                        w.set_nudge_detail(track_detail.into());
+                    } else {
+                        w.set_nudge_message(message.into());
+                        w.set_nudge_detail(detail.into());
+                    }
                     w.set_nudge_visible(true);
                     if let Some(ctx) = eye.borrow().as_ref() {
                         ctx.borrow_mut().mood.flash(Mood::Happy, 5_500, Instant::now());
