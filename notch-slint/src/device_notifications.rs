@@ -635,8 +635,13 @@ while ($true) {
                     // Deskripsi jack fisik berada di sisi adapter, jadi wajib menyeberang
                     // ke connector pasangannya sebelum mengaktifkan IKsJackDescription.
                     let Ok(endpoint_connector) = topology.GetConnector(connector_index) else { continue };
-                    let Ok(adapter_connector) = endpoint_connector.GetConnectedTo() else { continue };
-                    let Ok(part) = adapter_connector.cast::<IPart>() else { continue };
+                    let part = endpoint_connector
+                        .GetConnectedTo()
+                        .ok()
+                        .and_then(|adapter_connector| adapter_connector.cast::<IPart>().ok())
+                        // Fallback untuk driver yang mengekspos jack pada connector endpoint secara langsung.
+                        .or_else(|| endpoint_connector.cast::<IPart>().ok());
+                    let Some(part) = part else { continue };
                     let Some(jack_description) = activate_part_interface::<IKsJackDescription>(&part) else {
                         continue;
                     };
