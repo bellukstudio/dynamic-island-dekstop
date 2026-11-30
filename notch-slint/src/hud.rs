@@ -62,7 +62,7 @@ mod imp {
     use std::os::windows::process::CommandExt;
     use std::process::{Command, Stdio};
     use std::sync::mpsc::{channel, Sender};
-    use std::sync::{Arc, Mutex, OnceLock};
+    use std::sync::OnceLock;
     use std::thread;
     use std::time::Duration;
     use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
@@ -318,16 +318,6 @@ mod imp {
         unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok() }
     }
 
-    fn volume(en: &IMMDeviceEnumerator) -> windows::core::Result<(u8, bool)> {
-        unsafe {
-            let device = en.GetDefaultAudioEndpoint(eRender, eMultimedia)?;
-            let endpoint = device.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None)?;
-            let level = endpoint.GetMasterVolumeLevelScalar()?;
-            let muted = endpoint.GetMute()?.as_bool();
-            Ok(((level * 100.0).round().clamp(0.0, 100.0) as u8, muted))
-        }
-    }
-
     fn apply_key(en: &IMMDeviceEnumerator, key: Key) -> windows::core::Result<(u8, bool)> {
         unsafe {
             let device = en.GetDefaultAudioEndpoint(eRender, eMultimedia)?;
@@ -351,20 +341,9 @@ mod imp {
         }
     }
 
-    fn publish_volume_if_changed(
-        window: &Weak<NotchWindow>,
-        last: &Arc<Mutex<Option<(u8, bool)>>>,
-        state: (u8, bool),
-    ) {
-        let mut last = last.lock().unwrap_or_else(|e| e.into_inner());
-        if *last != Some(state) {
-            *last = Some(state);
-            drop(last);
-            publish(window, "volume", state.0, state.1);
-        }
-    }
-
-    fn start_key_hook(window: Weak<NotchWindow>, last: Arc<Mutex<Option<(u8, bool)>>>) {
+    // HUD volume hanya diterbitkan dari event tombol volume yang diterima keyboard hook.
+    // Perubahan endpoint audio (mis. jack earphone dicolok) tidak memicu HUD.
+    fn start_key_hook(window: Weak<NotchWindow>) {
         let (tx, rx) = channel::<Key>();
         if KEY_TX.set(tx).is_err() {
             return;
@@ -372,7 +351,6 @@ mod imp {
 
         // Thread COM khusus untuk mengubah volume ketika tombol media fisik ditekan.
         let win = window.clone();
-        let last_state = last.clone();
         thread::spawn(move || {
             unsafe {
                 let _ = CoInitializeEx(None, COINIT_MULTITHREADED).ok();
@@ -383,7 +361,7 @@ mod imp {
                     en = enumerator();
                 }
                 match en.as_ref().map(|device| apply_key(device, key)) {
-                    Some(Ok(state)) => publish_volume_if_changed(&win, &last_state, state),
+                    Some(Ok(state)) => publish(&win, "volume", state.0, state.1),
                     Some(Err(error)) => {
                         eprintln!("[HUD] Gagal mengubah volume: {error}");
                         en = None;
@@ -401,31 +379,6 @@ mod imp {
                     while GetMessageW(&mut message, None, 0, 0).as_bool() {}
                 }
                 Err(error) => eprintln!("[HUD] Hook tombol volume gagal: {error}"),
-            }
-        });
-    }
-
-    fn start_volume_watcher(window: Weak<NotchWindow>, last: Arc<Mutex<Option<(u8, bool)>>>) {
-        thread::spawn(move || {
-            unsafe {
-                let _ = CoInitializeEx(None, COINIT_MULTITHREADED).ok();
-            }
-            let mut en = enumerator();
-            if let Some(device) = en.as_ref() {
-                if let Ok(initial) = volume(device) {
-                    *last.lock().unwrap_or_else(|e| e.into_inner()) = Some(initial);
-                }
-            }
-            loop {
-                thread::sleep(Duration::from_millis(400));
-                if en.is_none() {
-                    en = enumerator();
-                }
-                match en.as_ref().map(volume) {
-                    Some(Ok(state)) => publish_volume_if_changed(&window, &last, state),
-                    Some(Err(_)) => en = None,
-                    None => {}
-                }
             }
         });
     }
@@ -548,15 +501,13 @@ Write-Output $target
     }
 
     pub fn start(window: Weak<NotchWindow>) {
-        let last_volume = Arc::new(Mutex::new(None));
         if std::env::var_os("NOTCH_NATIVE_OSD").is_none() {
-            start_key_hook(window.clone(), last_volume.clone());
+            start_key_hook(window.clone());
         }
         // Menangani OSD brightness yang dipicu langsung oleh driver ACPI, bukan keyboard hook.
         if std::env::var_os("NOTCH_DISABLE_SYSTEM_OSD").is_none() {
             start_osd_suppressor(window.clone());
         }
-        start_volume_watcher(window.clone(), last_volume);
         start_brightness_watcher(window);
     }
 }
