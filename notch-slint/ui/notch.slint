@@ -6335,6 +6335,11 @@ export component NotchWindow inherits Window {
     property <bool> message-is-reminder: false;
     property <bool> message-is-meeting: false;
     property <bool> message-is-compact-nudge: false;
+    // Native window mempertahankan ruang ekstra untuk pill nudge 288 px + kedua telinga
+    // sampai animasi keluar selesai, bukan hanya selama nudge-visible masih true.
+    out property <bool> nudge-window-expanded: root.nudge-inline
+        || (root.message-animation-active && root.message-exiting
+            && (root.message-is-nudge || root.message-is-reminder));
     property <string> message-nudge-text: "";
     property <string> message-nudge-detail: "";
     property <string> message-reminder-text: "";
