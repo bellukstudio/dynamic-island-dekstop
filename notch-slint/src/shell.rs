@@ -210,7 +210,7 @@ impl Shell {
                 else if hud { 26.0 }
                 else if greeting { 17.0 }
                 else if adhan { 17.0 }
-                else if nudge_inline && compact_nudge_media { 20.0 }
+                else if nudge_inline && win.get_media_playing() { 20.0 }
                 else if nudge_inline { 24.0 }
                 else { 17.0 };
             let radius = (logical_radius * win.window().scale_factor()
