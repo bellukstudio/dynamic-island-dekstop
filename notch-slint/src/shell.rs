@@ -79,7 +79,7 @@ impl Shell {
             let orb_width = if dock == Dock::Top { 26.0 } else { 34.0 };
             // Mini-player/jam yang sudah tampil diperkecil ke diameter orb sebelum kartu masuk.
             let collapse_from_width = if win.get_idle_clock() { 300.0 }
-                else if win.get_media_active() && win.get_media_playing() { 220.0 }
+                else if (win.get_media_active() && win.get_media_playing()) || win.get_media_mini_collapse_active() { 220.0 }
                 else { orb_width };
             let closing_inline = win.get_message_animation_active() && win.get_message_exiting();
             let collapsing_inline = closing_inline && win.get_message_collapsing();
@@ -104,7 +104,7 @@ impl Shell {
                 else if meeting_notice { 130.0 }
                 else if nudge_inline { if compact_nudge_media { 220.0 } else { 288.0 } }
                 else if win.get_idle_clock() { 300.0 }
-                else if win.get_media_mini() { 220.0 }
+                else if win.get_media_mini() || win.get_media_mini_collapse_active() { 220.0 }
                 else { orb_width };
             let greeting_exit = greeting && win.get_greeting_animation_active() && win.get_greeting_exiting();
             let retained_body_h = match retained_message_kind {
