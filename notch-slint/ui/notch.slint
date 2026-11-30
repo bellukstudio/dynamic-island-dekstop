@@ -6676,9 +6676,9 @@ export component NotchWindow inherits Window {
     changed message-entering => {
         root.region-layout-changed();
         if (root.message-entering) {
-            // Semua pesan dimulai dari diameter Notch. Mini-player/jam akan mengecil dahulu
-            // dengan animasi lebar, kemudian kartu pesan melebar dari orb ini.
-            root.message-origin-width = (root.dock == 0 ? 26px : 34px) * root.ui-scale;
+            // Pesan dimulai dari bentuk compact sesuai docking: orb bertelinga di atas,
+            // sedangkan mode floating mempertahankan pill horizontal. Mini-player/jam mengecil ke bentuk ini dahulu.
+            root.message-origin-width = (root.dock == 0 ? 26px : (root.dock == 1 ? 130px : 34px)) * root.ui-scale;
             root.message-origin-height = (root.dock == 0 ? 26px : 34px) * root.ui-scale;
             root.message-target-height = pill.target-message-height;
             root.message-is-device = root.device-notice-visible;
@@ -6720,7 +6720,7 @@ export component NotchWindow inherits Window {
         width: root.message-animation-active && root.dock < 2 && !root.expanded && !root.dragging && !root.geometry-hold
             && ((root.message-entering && !root.message-expanding) || root.message-exiting)
             ? root.message-origin-width
-            : (root.device-notice-inline ? 340px * root.ui-scale : (root.hud-visible && root.dock < 2 ? 300px * root.ui-scale : ((root.adhan-inline || root.meeting-inline) ? (root.adhan-inline ? 220px : 130px) * root.ui-scale : ((root.expanded ? ((root.prayer-wide || root.reminder-wide || root.page-id == "currency") ? 780px : 580px) : (root.nudge-inline ? (root.media-playing && root.nudge-visible ? 220px : 288px) : ((root.greeting-inline-visible || (root.greeting-animation-active && root.dock < 2)) && root.dock < 3 ? 385px : (root.dragging ? 58px : (root.dock == 2 ? 80px : (root.dock >= 3 ? 40px : (root.idle-clock ? 300px : (root.media-mini ? 220px : (root.dock == 0 ? 26px : 34px))))))))) * (root.expanded ? 1.0 : root.ui-scale)))));
+            : (root.device-notice-inline ? 340px * root.ui-scale : (root.hud-visible && root.dock < 2 ? 300px * root.ui-scale : ((root.adhan-inline || root.meeting-inline) ? (root.adhan-inline ? 220px : 130px) * root.ui-scale : ((root.expanded ? ((root.prayer-wide || root.reminder-wide || root.page-id == "currency") ? 780px : 580px) : (root.nudge-inline ? (root.media-playing && root.nudge-visible ? 220px : 288px) : ((root.greeting-inline-visible || (root.greeting-animation-active && root.dock < 2)) && root.dock < 3 ? 385px : (root.dragging ? 58px : (root.dock == 2 ? 80px : (root.dock >= 3 ? 40px : (root.idle-clock ? 300px : (root.media-mini ? 220px : (root.dock == 0 ? 26px : (root.dock == 1 ? 130px : 34px)))))))))) * (root.expanded ? 1.0 : root.ui-scale)))));
         out property <length> target-message-height: root.device-notice-inline ? 74px * root.ui-scale : (root.hud-visible && root.dock < 2 ? 52px * root.ui-scale : (root.adhan-inline || root.meeting-inline ? 34px * root.ui-scale : ((root.expanded ? (root.prayer-wide ? 540px : (root.reminder-wide ? 502px : (root.page-id == "currency" ? 520px : (root.page-id == "notes" && root.notes-expanded ? 300px : 202px)))) : (root.nudge-inline ? (root.media-playing && root.nudge-visible ? 40px : 68px) : ((root.greeting-inline-visible || (root.greeting-animation-active && root.dock < 2)) && root.dock < 3 ? 75px : (root.dragging ? 58px : (root.dock == 0 ? 26px : (root.dock == 2 ? 44px : (root.dock >= 3 ? 80px : 34px))))))) * (root.expanded ? 1.0 : root.ui-scale))));
         height: root.message-animation-active && root.dock < 2 && !root.expanded && !root.dragging && !root.geometry-hold
             && ((root.message-entering && !root.message-expanding) || root.message-exiting)
