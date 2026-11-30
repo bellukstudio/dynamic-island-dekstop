@@ -64,7 +64,7 @@ impl Shell {
             let nudge_inline = matches!(dock, Dock::Top | Dock::Floating)
                 && !win.get_expanded() && !win.get_dragging() && !greeting && !adhan
                 && !win.get_meeting_active()
-                && (win.get_nudge_visible() || win.get_reminder_alert_visible());
+                && win.get_nudge_window_expanded();
             // Hit-test harus persis mengikuti badan yang digambar Slint: tanpa padding transparan.
             // mini-player memakai 220 px; status media-playing saja tidak memperlebar notch.
             let compact_nudge_media = nudge_inline && win.get_media_playing() && win.get_nudge_visible();
@@ -204,6 +204,10 @@ impl Shell {
         } else if size == COLLAPSED && win.get_hud_visible() && !side {
             // Badan HUD tetap 300 px; tambahan 20 px memberi ruang 10 px untuk masing-masing telinga.
             COLLAPSED_HUD
+        } else if size == COLLAPSED && win.get_nudge_window_expanded() && !side && win.get_dock() < 2 {
+            // Pill Conversation/Focus 288 px + telinga kiri/kanan; jangan biarkan native window 300 px
+            // memotong sebagian bentuk telinga ketika pill melebar.
+            COLLAPSED_NUDGE
         } else if size == COLLAPSED && win.get_idle_clock() && !side {
             COLLAPSED_CLOCK
         } else {
@@ -432,6 +436,8 @@ pub(crate) fn window_needs_resize(w: &NotchWindow, size: (u32, u32)) -> bool {
         COLLAPSED_DEVICE
     } else if size == COLLAPSED && w.get_hud_visible() && !side {
         COLLAPSED_HUD
+    } else if size == COLLAPSED && w.get_nudge_window_expanded() && !side && w.get_dock() < 2 {
+        COLLAPSED_NUDGE
     } else if size == COLLAPSED && w.get_idle_clock() && !side {
         COLLAPSED_CLOCK
     } else {
