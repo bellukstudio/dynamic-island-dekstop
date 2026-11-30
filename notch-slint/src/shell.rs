@@ -115,7 +115,7 @@ impl Shell {
                 4 => 75.0, // Greeting
                 3 => if win.get_message_native_compact() { 40.0 } else { 68.0 }, // Conversation / Focus
                 2 => 68.0, // Reminder
-                _ => if dock == Dock::Top { 26.0 } else { 34.0 },
+                _ => if dock == Dock::Top { 24.0 } else { 34.0 },
             };
             let body_h = if vertical_reveal || (closing_inline && win.get_message_collapsing()) {
                     orb_height
@@ -126,7 +126,7 @@ impl Shell {
                 else if adhan || meeting_notice { 34.0 }
                 else if nudge_inline { if compact_nudge_media { 40.0 } else { 68.0 } }
                 else if dock == Dock::Top { 24.0 } else { 34.0 };
-            // Telinga atas menjulur 10 px di kiri dan kanan badan pill.
+            // Telinga atas melebar 17 px di kiri dan kanan badan notch.
             // Masukkan keduanya ke native hit-test region agar hover tidak putus di area telinga.
             let ear_extension = if dock == Dock::Top { 34.0 } else { 0.0 };
             let hit_w = ((body_w + ear_extension) * sf).round() as i32;
