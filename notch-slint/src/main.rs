@@ -334,8 +334,8 @@ fn main() -> Result<(), slint::PlatformError> {
                 w.set_message_exiting(false);
                 w.set_message_collapsing(false);
 
-                // Fase 1: tinggi panel terbuka dari atas ke bawah (260 ms).
-                // Fase 2: setelahnya, lebar melebar ke kiri dan kanan (420 ms).
+                // Fase awal: mini-player/jam menyusut ke orb (220 ms); konten pesan tetap tersembunyi.
+                // Setelah 270 ms, orb membuka tinggi dan melebar mengikuti konten (360–420 ms).
                 let weak_vertical = weak.clone();
                 let vertical_generation = motion_generation.clone();
                 Timer::single_shot(Duration::from_millis(270), move || {
@@ -368,7 +368,7 @@ fn main() -> Result<(), slint::PlatformError> {
                 w.set_message_exiting(true);
                 w.set_message_collapsing(false);
 
-                // Urutan keluar membalik urutan masuk: lebar 420 ms, lalu tinggi 260 ms.
+                // Tutup terbalik: lebar kembali ke diameter orb (420 ms), lalu tinggi menguncup (260 ms).
                 let weak_collapse = weak.clone();
                 let collapse_generation = motion_generation.clone();
                 Timer::single_shot(Duration::from_millis(420), move || {
@@ -432,9 +432,9 @@ fn main() -> Result<(), slint::PlatformError> {
                 // jendela lama tetap menangkap klik di area transparan selama 760 ms.
                 shell.place(&w, COLLAPSED);
             } else {
-                // Saat sumber pesan dinonaktifkan, UI masih menampilkan snapshot pesan selama animasi keluar.
-                // Perbarui hit-test sekarang memakai ukuran asal + tinggi snapshot agar native region tidak
-                // tertinggal selebar kartu target (300–360 px) ketika pill sudah mulai menyempit ke 130/220 px.
+                // Saat sumber pesan dinonaktifkan, UI mempertahankan snapshot sampai kartu mengecil menjadi orb.
+                // Shell menyimpan native region sebesar kartu selama fase lebar menyempit, lalu mengecilkannya
+                // ketika message-collapsing aktif agar tidak memotong animasi yang masih berjalan.
                 if w.get_message_animation_active() && w.get_message_exiting() {
                     shell.place(&w, COLLAPSED);
                 }
