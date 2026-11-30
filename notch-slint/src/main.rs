@@ -44,6 +44,7 @@ mod android_mirror;
 mod android_ui;
 mod compress_ui;
 mod convert_ui;
+mod convert_window;
 mod transfer_ui;
 mod autostart;
 mod speech;
@@ -68,6 +69,7 @@ mod window_size;
 
 use appearance::*;
 use convert_store::*;
+use convert_window::*;
 use currency_ui::*;
 use eye_state::*;
 use formatting::*;
@@ -245,6 +247,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
     // Pengaturan dibuka sebagai jendela terpisah (bukan halaman di dalam notch): tab Pengaturan, tray, dan shortcut memakai jalur ini.
     let settings_slot: SettingsSlot = Rc::default();
+    let convert_window_slot: ConvertWindowSlot = Rc::default();
     let open_settings: Rc<dyn Fn()> = {
         let (weak, slot) = (win.as_weak(), settings_slot.clone());
         let opening = Rc::new(Cell::new(false));
@@ -261,9 +264,21 @@ fn main() -> Result<(), slint::PlatformError> {
             });
         })
     };
+    let open_convert: Rc<dyn Fn()> = {
+        let (weak, slot) = (win.as_weak(), convert_window_slot.clone());
+        Rc::new(move || {
+            if let Some(w) = weak.upgrade() {
+                open_convert_window(&w, &slot);
+            }
+        })
+    };
     {
         let open = open_settings.clone();
         win.on_open_settings(move || open());
+    }
+    {
+        let open = open_convert.clone();
+        win.on_open_convert_window(move || open());
     }
     win.set_convert_history_text(format_convert_history().into());
     win.set_convert_source_preview(Image::default());
@@ -2848,7 +2863,6 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     compress_ui::setup(&win);
-    let convert = convert_ui::setup(&win);
     transfer_ui::setup(&win, &transfer_state);
     android_ui::setup(&win, &android_state, &mirror_process);
 
@@ -3593,6 +3607,7 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let (expand, collapse, pomo) = (expand.clone(), collapse.clone(), pomo.clone());
         let open_settings = open_settings.clone();
+        let convert_slot = convert_window_slot.clone();
         let weak = win.as_weak();
         hotkey_poll_timer.start(TimerMode::Repeated, Duration::from_millis(60), move || {
             while let Ok(action) = hotkey_rx.try_recv() {
@@ -3630,8 +3645,7 @@ fn main() -> Result<(), slint::PlatformError> {
                     }
                     hotkeys::Action::OpenConvert => {
                         if let Some(w) = weak.upgrade() {
-                            w.set_page_id("convert".into());
-                            expand();
+                            toggle_convert_window(&w, &convert_slot);
                         }
                     }
                     hotkeys::Action::OpenCompress => {
@@ -4278,61 +4292,6 @@ fn main() -> Result<(), slint::PlatformError> {
             w.set_eyes_scale_x(body_x);
             w.set_eyes_scale_y(body_y);
         });
-    }
-
-    {
-        let weak = win.as_weak();
-        let selected_paths = convert.selected_paths.clone();
-        let last_output = convert.last_output.clone();
-        let running = convert.running.clone();
-        let preview_page = convert.preview_page.clone();
-        let preview_path = convert.preview_path.clone();
-        let weak_preview = weak.clone();
-        winit_handlers.borrow_mut().push(Box::new(move |event| {
-            if let winit::event::WindowEvent::DroppedFile(path) = event {
-                // File lepas ke Shelf kecuali halaman Convert terbuka (lihat shelf_accepts_drop).
-                if weak.upgrade().is_some_and(|w| shelf_accepts_drop(&w)) {
-                    return;
-                }
-                if running.load(std::sync::atomic::Ordering::Acquire) {
-                    if let Some(w) = weak.upgrade() {
-                        w.set_convert_status("Selesaikan atau batalkan batch sebelum menambahkan file".into());
-                    }
-                    return;
-                }
-                if !path.is_file() {
-                    return;
-                }
-                if convert::available_targets(path).is_empty() {
-                    if let Some(w) = weak.upgrade() {
-                        w.set_convert_status(format!("Format file tidak didukung: {}", path.display()).into());
-                    }
-                    return;
-                }
-                let raw = path.to_string_lossy().to_string();
-                let mut selected = selected_paths.borrow_mut();
-                if !selected.iter().any(|existing| existing.eq_ignore_ascii_case(&raw)) {
-                    selected.push(raw.clone());
-                }
-                let paths = selected.clone();
-                drop(selected);
-                *last_output.lock().unwrap_or_else(|error| error.into_inner()) = None;
-                if let Some(w) = weak.upgrade() {
-                    w.set_convert_selected_path(paths.first().cloned().unwrap_or(raw).into());
-                    w.set_convert_files_text(format_convert_selection(&paths).into());
-                    if let Some(first) = paths.first() {
-                        preview_page.set(0);
-                        *preview_path.borrow_mut() = first.clone();
-                        w.set_convert_preview_page_text("Memuat preview…".into());
-                        request_convert_document_preview(weak_preview.clone(), first.clone(), 0, convert.preview_dpi.get());
-                    }
-                    w.set_convert_result_preview(Image::default());
-                    w.set_convert_history_text(format_convert_history().into());
-                    w.set_convert_progress_text("".into());
-                    w.set_convert_status(format!("{} file siap dikonversi · file diterima dari Explorer", paths.len()).into());
-                }
-            }
-        }));
     }
 
     // Sapaan otomatis native saat aplikasi mulai. Timer hidup selama event loop Slint berjalan.
