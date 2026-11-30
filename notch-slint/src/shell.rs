@@ -78,9 +78,7 @@ impl Shell {
             // sebagai lebar region native: itu memotong kapsul horizontal menjadi balok vertikal.
             // media-mini false ketika overlay inline aktif. Gunakan state playback sumber
             // supaya fase vertikal memulai dari ukuran mini-player yang sebenarnya.
-            let message_origin_width = if win.get_idle_clock() { 300.0 }
-                else if win.get_media_active() && win.get_media_playing() { 220.0 }
-                else { 130.0 };
+            let message_origin_width = if dock == Dock::Top { 26.0 } else { 34.0 };
             // Saat pesan ditutup, flag sumber (device/HUD/greeting) sudah false,
             // tetapi visual masih memakai lebar asal mini-player sampai transisi selesai.
             let closing_inline = win.get_message_animation_active() && win.get_message_exiting();
@@ -90,10 +88,11 @@ impl Shell {
                 else if hud { 300.0 }
                 else if greeting { 385.0 }
                 else if adhan { 220.0 }
+                else if meeting_notice { 130.0 }
                 else if nudge_inline { if compact_nudge_media { 220.0 } else { 288.0 } }
                 else if win.get_idle_clock() { 300.0 }
                 else if win.get_media_mini() { 220.0 }
-                else { 130.0 };
+                else { message_origin_width };
             let greeting_exit = greeting && win.get_greeting_animation_active() && win.get_greeting_exiting();
             let retained_body_h = match retained_message_kind {
                 8 => 74.0, // Device notice
@@ -104,7 +103,9 @@ impl Shell {
                 2 => 68.0, // Reminder
                 _ => if dock == Dock::Top { 26.0 } else { 34.0 },
             };
-            let body_h = if closing_inline { retained_body_h }
+            let body_h = if vertical_reveal || (closing_inline && win.get_message_collapsing()) {
+                    message_origin_width
+                } else if closing_inline { retained_body_h }
                 else if device_notice { 74.0 }
                 else if hud { 52.0 }
                 else if greeting { if greeting_exit { 93.0 } else { 75.0 } }
@@ -151,15 +152,27 @@ impl Shell {
                     || win.get_device_notice_visible());
             if bubble_visible {
                 // SpeechBubble dan jaraknya memakai px UI biasa (hanya DPI), bukan ui-scale badan pill.
-                let hud_bubble = win.get_hud_visible();
-                let compact_bubble = win.get_nudge_visible() && win.get_media_playing();
+                let closing_bubble = win.get_message_animation_active() && win.get_message_exiting();
+                let collapsing_bubble = closing_bubble && win.get_message_collapsing();
                 let vertical_reveal = win.get_message_animation_active()
                     && win.get_message_entering()
                     && !win.get_message_expanding();
-                let bubble_w = ((if vertical_reveal { 26.0 } else if hud_bubble || compact_bubble { 184.0 } else { 224.0 }) * dpi).round() as i32;
-                // Awan bisa menampilkan hingga 5 baris pesan + 2 baris detail, padding, dan emoji.
-                // Native region harus setidaknya setinggi visual bubble supaya teks tidak terpotong OS.
-                let bubble_h = ((if hud_bubble { 68.0 } else if compact_bubble { 86.0 } else { 132.0 }) * dpi).round() as i32;
+                let hud_bubble = if closing_bubble {
+                    win.get_message_native_kind() == 7
+                } else {
+                    win.get_hud_visible()
+                };
+                let compact_bubble = if closing_bubble {
+                    win.get_message_native_compact()
+                } else {
+                    win.get_nudge_visible() && win.get_media_playing()
+                };
+                let small_bubble = vertical_reveal || closing_bubble;
+                let bubble_w = ((if small_bubble { 36.0 } else if hud_bubble || compact_bubble { 184.0 } else { 224.0 }) * dpi).round() as i32;
+                let bubble_h = ((if vertical_reveal || collapsing_bubble { 36.0 }
+                    else if hud_bubble { 68.0 }
+                    else if compact_bubble { 86.0 }
+                    else { 132.0 }) * dpi).round() as i32;
                 let gap = (11.0 * dpi).round() as i32;
                 let tail = (10.0 * dpi).round() as i32;
                 let bubble_x = if dock == Dock::Left {
@@ -206,7 +219,11 @@ impl Shell {
                 && !win.get_expanded() && !win.get_dragging() && !greeting && !adhan
                 && !win.get_meeting_active()
                 && win.get_nudge_window_expanded();
-            let logical_radius = if device_notice { 37.0 }
+            let small_orb_phase = win.get_message_animation_active()
+                && ((win.get_message_entering() && !win.get_message_expanding())
+                    || (win.get_message_exiting() && win.get_message_collapsing()));
+            let logical_radius = if small_orb_phase { 17.0 }
+                else if device_notice { 37.0 }
                 else if hud { 26.0 }
                 else if greeting { 17.0 }
                 else if adhan { 17.0 }
@@ -246,17 +263,24 @@ impl Shell {
         // COLLAPSED/EXPANDED dalam piksel logis; jendela diukur dalam piksel fisik
         let sf = win.window().scale_factor();
         let side = pos.is_some_and(|(x, _)| x == layout::LEFT_TX || x == layout::RIGHT_TX);
+        let retained_message_kind = if size == COLLAPSED
+            && win.get_message_animation_active() && win.get_message_exiting()
+        {
+            win.get_message_native_kind()
+        } else {
+            0
+        };
         let logical_size = if side && size == COLLAPSED {
             COLLAPSED_SIDE
-        } else if size == COLLAPSED && win.get_device_notice_visible() && !side && win.get_dock() < 2 {
-            // Kartu perangkat 340 px; jendela 360 px memberi ruang untuk telinga kiri dan kanan.
+        } else if size == COLLAPSED && (win.get_device_notice_visible() || retained_message_kind == 8)
+            && !side && win.get_dock() < 2
+        {
             COLLAPSED_DEVICE
-        } else if size == COLLAPSED && win.get_hud_visible() && !side {
-            // Badan HUD tetap 300 px; tambahan 20 px memberi ruang 10 px untuk masing-masing telinga.
+        } else if size == COLLAPSED && (win.get_hud_visible() || retained_message_kind == 7) && !side {
             COLLAPSED_HUD
-        } else if size == COLLAPSED && win.get_nudge_window_expanded() && !side && win.get_dock() < 2 {
-            // Pill Conversation/Focus 288 px + telinga kiri/kanan; jangan biarkan native window 300 px
-            // memotong sebagian bentuk telinga ketika pill melebar.
+        } else if size == COLLAPSED && (win.get_nudge_window_expanded() || matches!(retained_message_kind, 2 | 3))
+            && !side && win.get_dock() < 2
+        {
             COLLAPSED_NUDGE
         } else if size == COLLAPSED && win.get_idle_clock() && !side {
             COLLAPSED_CLOCK
