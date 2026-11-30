@@ -2390,7 +2390,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
     // --- Shelf: drag file MASUK (dari Explorer) dan KELUAR (dari tile Shelf) ---
     // Slint hanya menyimpan SATU callback on_winit_window_event (pendaftaran baru menimpa yang lama), jadi semua
-    // pendengar event jendela (Shelf, Convert) didaftarkan ke `winit_handlers` dan dipanggil lewat satu dispatcher.
+    // pendengar event jendela Shelf didaftarkan ke `winit_handlers` dan dipanggil lewat satu dispatcher.
     let winit_handlers: Rc<RefCell<Vec<Box<dyn FnMut(&winit::event::WindowEvent)>>>> = Rc::new(RefCell::new(Vec::new()));
     {
         let handlers = winit_handlers.clone();
