@@ -3108,7 +3108,7 @@ component SpeechBubble inherits Rectangle {
             ? (root.motion-active && root.motion-entering && !root.motion-expanding ? root.resting-diameter : root.target-height)
             : 0px);
     visible: root.shown || self.width > 0px || self.height > 0px;
-    opacity: root.shown ? 1 : 0;
+    opacity: root.motion-exiting && root.motion-collapsing ? 0 : (root.shown ? 1 : 0);
     border-radius: root.motion-active && ((root.motion-entering && !root.motion-expanding) || root.motion-exiting)
         ? root.resting-diameter / 2 : (root.visual-compact ? 14px : 18px);
     clip: false;
