@@ -76,8 +76,8 @@ impl Shell {
             // Bentuk compact mengikuti docking: dock atas memakai orb 26 px dengan telinga,
             // sedangkan mode floating mempertahankan pill horizontal 130 x 34 px.
             // Native region mengikuti lebar bentuk agar animasi tidak terpotong oleh SetWindowRgn.
-            let orb_width = if dock == Dock::Top { 26.0 } else { 130.0 };
-            let orb_height = if dock == Dock::Top { 26.0 } else { 34.0 };
+            let orb_width = if dock == Dock::Top { 110.0 } else { 130.0 };
+            let orb_height = if dock == Dock::Top { 24.0 } else { 34.0 };
             // Mini-player/jam yang sudah tampil diperkecil ke diameter orb sebelum kartu masuk.
             let collapse_from_width = if win.get_idle_clock() { 300.0 }
                 else if (win.get_media_active() && win.get_media_playing()) || win.get_media_mini_collapse_active() { 220.0 }
@@ -125,10 +125,10 @@ impl Shell {
                 else if greeting { if greeting_exit { 93.0 } else { 75.0 } }
                 else if adhan || meeting_notice { 34.0 }
                 else if nudge_inline { if compact_nudge_media { 40.0 } else { 68.0 } }
-                else if dock == Dock::Top { 26.0 } else { 34.0 };
+                else if dock == Dock::Top { 24.0 } else { 34.0 };
             // Telinga atas menjulur 10 px di kiri dan kanan badan pill.
             // Masukkan keduanya ke native hit-test region agar hover tidak putus di area telinga.
-            let ear_extension = if dock == Dock::Top { 20.0 } else { 0.0 };
+            let ear_extension = if dock == Dock::Top { 34.0 } else { 0.0 };
             let hit_w = ((body_w + ear_extension) * sf).round() as i32;
             let hit_h = (body_h * sf).round() as i32;
             let x = ((size.0 as i32 - hit_w) / 2).max(0);
