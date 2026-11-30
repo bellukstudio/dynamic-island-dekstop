@@ -78,12 +78,27 @@ impl Shell {
             // sebagai lebar region native: itu memotong kapsul horizontal menjadi balok vertikal.
             // media-mini false ketika overlay inline aktif. Gunakan state playback sumber
             // supaya fase vertikal memulai dari ukuran mini-player yang sebenarnya.
-            let message_origin_width = if dock == Dock::Top { 26.0 } else { 34.0 };
-            // Saat pesan ditutup, flag sumber (device/HUD/greeting) sudah false,
-            // tetapi visual masih memakai lebar asal mini-player sampai transisi selesai.
+            let orb_width = if dock == Dock::Top { 26.0 } else { 34.0 };
+            // Mini-player/jam yang sudah tampil diperkecil ke diameter orb sebelum kartu masuk.
+            let collapse_from_width = if win.get_idle_clock() { 300.0 }
+                else if win.get_media_active() && win.get_media_playing() { 220.0 }
+                else { orb_width };
             let closing_inline = win.get_message_animation_active() && win.get_message_exiting();
+            let collapsing_inline = closing_inline && win.get_message_collapsing();
             let retained_message_kind = win.get_message_native_kind();
-            let body_w = if vertical_reveal || closing_inline { message_origin_width }
+            let retained_body_w = match retained_message_kind {
+                8 => 340.0, // Device notice
+                7 => 300.0, // HUD
+                6 => 220.0, // Adhan
+                5 => 130.0, // Meeting
+                4 => 385.0, // Greeting
+                3 => if win.get_message_native_compact() { 220.0 } else { 288.0 },
+                2 => 288.0, // Reminder
+                _ => orb_width,
+            };
+            let body_w = if vertical_reveal { collapse_from_width }
+                else if closing_inline && !collapsing_inline { retained_body_w }
+                else if closing_inline { orb_width }
                 else if device_notice { 340.0 }
                 else if hud { 300.0 }
                 else if greeting { 385.0 }
@@ -92,7 +107,7 @@ impl Shell {
                 else if nudge_inline { if compact_nudge_media { 220.0 } else { 288.0 } }
                 else if win.get_idle_clock() { 300.0 }
                 else if win.get_media_mini() { 220.0 }
-                else { message_origin_width };
+                else { orb_width };
             let greeting_exit = greeting && win.get_greeting_animation_active() && win.get_greeting_exiting();
             let retained_body_h = match retained_message_kind {
                 8 => 74.0, // Device notice
@@ -167,7 +182,7 @@ impl Shell {
                 } else {
                     win.get_nudge_visible() && win.get_media_playing()
                 };
-                let small_bubble = vertical_reveal || closing_bubble;
+                let small_bubble = vertical_reveal || collapsing_bubble;
                 let bubble_w = ((if small_bubble { 36.0 } else if hud_bubble || compact_bubble { 184.0 } else { 224.0 }) * dpi).round() as i32;
                 let bubble_h = ((if vertical_reveal || collapsing_bubble { 36.0 }
                     else if hud_bubble { 68.0 }
