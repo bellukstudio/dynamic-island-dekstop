@@ -426,6 +426,11 @@ fn main() -> Result<(), slint::PlatformError> {
                     // Resize tersinkron menjaga badan pill dan kedua telinga tetap berada dalam window.
                     shrink_window_synced(weak.clone(), shell.clone());
                 }
+            } else if !w.get_message_animation_active() && !w.get_greeting_animation_active() {
+                // Tidak ada overlay/transisi: sinkronkan ukuran dan hit-test langsung.
+                // Ini penting saat media-active/media-playing berubah; jangan biarkan region
+                // jendela lama tetap menangkap klik di area transparan selama 760 ms.
+                shell.place(&w, COLLAPSED);
             } else {
                 // Saat pesan ditutup, tahan native region selama dua tahap animasi keluar (420 + 260 ms).
                 // Setelah itu hitung ulang state terbaru agar timer lama tidak memotong pesan baru.
