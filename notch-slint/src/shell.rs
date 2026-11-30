@@ -67,15 +67,19 @@ impl Shell {
                 && win.get_nudge_window_expanded();
             // Hit-test harus persis mengikuti badan yang digambar Slint: tanpa padding transparan.
             // mini-player memakai 220 px; status media-playing saja tidak memperlebar notch.
-            let compact_nudge_media = nudge_inline && win.get_media_playing() && win.get_nudge_visible();
+            // Tetap pertahankan lebar compact 220 px selama animasi keluar, saat
+            // nudge-visible sudah false tetapi snapshot pesan masih sedang ditutup.
+            let compact_nudge_media = nudge_inline && win.get_media_active() && win.get_media_playing();
             let vertical_reveal = win.get_message_animation_active()
                 && win.get_message_entering()
                 && !win.get_message_expanding();
             // Pada fase reveal vertikal, Slint menahan lebar di ukuran asal (130/220/300 px)
             // sambil menganimasikan tinggi dari 26 px ke tinggi kartu. Jangan gunakan 26 px
             // sebagai lebar region native: itu memotong kapsul horizontal menjadi balok vertikal.
+            // media-mini false ketika overlay inline aktif. Gunakan state playback sumber
+            // supaya fase vertikal memulai dari ukuran mini-player yang sebenarnya.
             let message_origin_width = if win.get_idle_clock() { 300.0 }
-                else if win.get_media_mini() { 220.0 }
+                else if win.get_media_active() && win.get_media_playing() { 220.0 }
                 else { 130.0 };
             let body_w = if vertical_reveal { message_origin_width }
                 else if device_notice { 340.0 }
