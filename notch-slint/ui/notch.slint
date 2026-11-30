@@ -6328,9 +6328,9 @@ export component NotchWindow inherits Window {
     in property <bool> nudge-until-move: false;
     in property <string> nudge-save-status: "";
     in property <bool> greeting-speech-visible: false;
-    // Gerakan bersama untuk seluruh panel pesan: Conversation Moments, Nudge, reminder, HUD, dan greeting.
+    // Gerakan bersama untuk Conversation Moments, pesan diam, reminder, HUD, perangkat, Adzan, dan greeting.
     in property <bool> message-animation-active: false;
-    // Fase 1: buka panel dari atas ke bawah. Fase 2: lebarkan ke kiri dan kanan.
+    // Semua pesan dimulai dari orb kecil; fase berikutnya membuka tinggi dan lebar sesuai konten.
     in property <bool> message-entering: false;
     in property <bool> message-expanding: false;
     in property <bool> message-exiting: false;
@@ -6340,7 +6340,7 @@ export component NotchWindow inherits Window {
     out property <bool> message-content-visible: !(root.message-animation-active
         && root.message-entering && !root.message-expanding);
     // Snapshot geometri notifikasi agar panel tetap utuh saat sumber event sudah nonaktif.
-    property <length> message-origin-width: 130px;
+    property <length> message-origin-width: 26px;
     property <length> message-origin-height: 26px;
     property <length> message-target-height: 74px;
     // Konten inline terakhir dipertahankan sampai animasi tutup selesai.
