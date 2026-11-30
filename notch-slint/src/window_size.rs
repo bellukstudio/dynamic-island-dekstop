@@ -6,6 +6,9 @@ use crate::*;
 pub(crate) const COLLAPSED: (u32, u32) = (300, 140);
 // HUD memakai badan Notch selebar 300 px + 10 px telinga di setiap sisi.
 pub(crate) const COLLAPSED_HUD: (u32, u32) = (320, 140);
+// Pesan Conversation Moments / Focus Companion: badan 288 px + telinga,
+// sisakan ruang native agar kedua telinga tetap utuh dan tidak terpotong.
+pub(crate) const COLLAPSED_NUDGE: (u32, u32) = (320, 140);
 // Kartu perangkat Tauri: badan 340 x 74 px + ruang telinga 10 px di kiri/kanan.
 pub(crate) const COLLAPSED_DEVICE: (u32, u32) = (360, 140);
 // Wajah jam menampilkan waktu dan tanggal berdampingan; sediakan ruang lebih lebar.
