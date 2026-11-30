@@ -6204,6 +6204,8 @@ export component NotchWindow inherits Window {
     // True setelah polling media pertama selesai; sampel awal hanya dipakai sebagai baseline.
     in property <bool> media-ready: false;
     in property <bool> media-playing: false;
+    // Tahan native clipping region selama animasi mini-player mengecil ke orb.
+    in property <bool> media-mini-collapse-active: false;
     in property <image> media-art;
     in property <image> media-disc-art;
     in property <bool> media-has-art: false;
