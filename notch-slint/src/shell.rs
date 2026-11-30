@@ -119,7 +119,7 @@ impl Shell {
                 _ => if dock == Dock::Top { 26.0 } else { 34.0 },
             };
             let body_h = if vertical_reveal || (closing_inline && win.get_message_collapsing()) {
-                    message_origin_width
+                    orb_width
                 } else if closing_inline { retained_body_h }
                 else if device_notice { 74.0 }
                 else if hud { 52.0 }
