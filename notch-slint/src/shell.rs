@@ -73,11 +73,9 @@ impl Shell {
             let vertical_reveal = win.get_message_animation_active()
                 && win.get_message_entering()
                 && !win.get_message_expanding();
-            // Pada fase reveal vertikal, Slint menahan lebar di ukuran asal (130/220/300 px)
-            // sambil menganimasikan tinggi dari 26 px ke tinggi kartu. Jangan gunakan 26 px
-            // sebagai lebar region native: itu memotong kapsul horizontal menjadi balok vertikal.
-            // media-mini false ketika overlay inline aktif. Gunakan state playback sumber
-            // supaya fase vertikal memulai dari ukuran mini-player yang sebenarnya.
+            // Pada fase orb awal, Slint menyusutkan mini-player/jam ke diameter kecil selama 220ms.
+            // Native region mempertahankan lebar sumber tersebut sampai fase orb selesai agar gambar
+            // tidak terpotong oleh SetWindowRgn sebelum animasi visual mencapai diameter akhirnya.
             let orb_width = if dock == Dock::Top { 26.0 } else { 34.0 };
             // Mini-player/jam yang sudah tampil diperkecil ke diameter orb sebelum kartu masuk.
             let collapse_from_width = if win.get_idle_clock() { 300.0 }
