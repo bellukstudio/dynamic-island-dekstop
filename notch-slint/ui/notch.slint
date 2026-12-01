@@ -5189,11 +5189,26 @@ component ConvertPage inherits VerticalLayout {
                                         current-value: item.target;
                                         selected(value) => { root.set-target(item.path, value); }
                                     }
-                                    if !item.convertible: Text { text: "Tak didukung"; color: #e8a35b; font-size: 9px; horizontal-alignment: center; vertical-alignment: center; }
-                                    Text {
-                                        text: item.status;
-                                        color: item.status == "Gagal" ? #f08080 : (item.status == "Berhasil" ? Theme.ok : (item.status == "Diproses" ? Theme.accent : Theme.text-faint));
-                                        font-size: 9px; horizontal-alignment: center;
+                                    Rectangle {
+                                        width: 94px; height: 19px; border-radius: 10px;
+                                        background: item.status == "Gagal" ? #f0808026
+                                            : (item.status == "Berhasil" ? Theme.ok.with-alpha(0.16)
+                                            : (item.status == "Diproses" ? Theme.accent.with-alpha(0.18)
+                                            : (item.status == "Tak didukung" ? #e8a35b26 : Theme.text.with-alpha(0.07))));
+                                        border-width: 1px;
+                                        border-color: item.status == "Gagal" ? #f0808050
+                                            : (item.status == "Berhasil" ? Theme.ok.with-alpha(0.34)
+                                            : (item.status == "Diproses" ? Theme.accent.with-alpha(0.38)
+                                            : (item.status == "Tak didukung" ? #e8a35b50 : Theme.text.with-alpha(0.10))));
+                                        Text {
+                                            text: item.status;
+                                            color: item.status == "Gagal" ? #f08080
+                                                : (item.status == "Berhasil" ? Theme.ok
+                                                : (item.status == "Diproses" ? Theme.accent
+                                                : (item.status == "Tak didukung" ? #e8a35b : Theme.text-dim)));
+                                            font-size: 8px; font-weight: 700;
+                                            horizontal-alignment: center; vertical-alignment: center;
+                                        }
                                     }
                                 }
                                 HorizontalLayout {
@@ -5201,6 +5216,7 @@ component ConvertPage inherits VerticalLayout {
                                     if item.status == "Gagal": Chip { label: "↻"; clicked => { root.retry-one-failed(item.path); } }
                                     if item.status == "Menunggu" || item.status == "Diproses": Chip { label: "−"; clicked => { root.cancel-one-file(item.path); } }
                                     Chip { label: "↑"; clicked => { root.move-queue-file(item.path, -1); } }
+                                    Chip { label: "↓"; clicked => { root.move-queue-file(item.path, 1); } }
                                     Chip { label: "×"; clicked => { root.remove-file(item.path); } }
                                 }
                             }
