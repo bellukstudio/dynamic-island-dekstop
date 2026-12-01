@@ -36,11 +36,12 @@ fn build_convert_file_items(
     statuses: &[(String, String)],
     selected_path: &str,
     selected_targets: &std::collections::HashMap<String, String>,
-) -> (Vec<ConvertFileItem>, Vec<String>, bool, bool) {
+) -> (Vec<ConvertFileItem>, Vec<String>, bool, bool, i32) {
     let mut items = Vec::new();
     let mut union = Vec::new();
     let mut needs_quality = false;
     let mut has_pdf = false;
+    let mut convertible_count = 0i32;
     let order = ["png", "jpg", "webp", "bmp", "gif", "pdf"];
 
     for raw in paths {
@@ -56,7 +57,8 @@ fn build_convert_file_items(
             "file"
         };
         let available = convert::available_targets(source);
-        has_pdf |= ext == "pdf";
+        if !available.is_empty() { convertible_count += 1; }
+        has_pdf |= ext == "pdf" && !available.is_empty();
         for target in order {
             if available.iter().any(|candidate| *candidate == target) && !union.iter().any(|known| known == target) {
                 union.push(target.to_string());
@@ -93,7 +95,7 @@ fn build_convert_file_items(
             convertible: !available.is_empty(),
         });
     }
-    (items, union.into_iter().map(|value| value.to_ascii_uppercase()).collect(), needs_quality, has_pdf)
+    (items, union.into_iter().map(|value| value.to_ascii_uppercase()).collect(), needs_quality, has_pdf, convertible_count)
 }
 
 fn build_convert_history_items() -> Vec<ConvertHistoryItem> {
@@ -447,8 +449,13 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
         let dpi = raw_dpi.to_string().parse::<u32>().unwrap_or(150).clamp(36, 400);
         // selected_paths selalu berisi seluruh batch. file-path hanya penanda item
         // yang sedang dipreview; memilih baris kedua tidak boleh mengecilkan batch.
-        let mut paths = selected_paths.borrow().clone();
-        if paths.is_empty() && !path.trim().is_empty() {
+        let mut paths = selected_paths.borrow().iter()
+            .filter(|raw| !convert::available_targets(std::path::Path::new(raw)).is_empty())
+            .cloned()
+            .collect::<Vec<_>>();
+        if paths.is_empty() && selected_paths.borrow().is_empty() && !path.trim().is_empty()
+            && !convert::available_targets(std::path::Path::new(&path)).is_empty()
+        {
             paths.push(path);
         }
         if paths.is_empty() {
@@ -1152,9 +1159,10 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
                 let selected_path = window.get_convert_selected_path().to_string();
                 let mut signature = format!("{paths:?}|{status_snapshot:?}|{target_snapshot:?}|{selected_path}");
                 if signature != *file_signature.borrow() {
-                    let (items, options, quality_visible, dpi_visible) =
+                    let (items, options, quality_visible, dpi_visible, convertible_count) =
                         build_convert_file_items(&paths, &status_snapshot, &selected_path, &target_snapshot);
                     file_model.set_vec(items);
+                    window.set_convert_convertible_count(convertible_count);
                     window.set_convert_target_options(convert_string_model(options));
                     window.set_convert_quality_visible(quality_visible);
                     window.set_convert_dpi_visible(dpi_visible);
