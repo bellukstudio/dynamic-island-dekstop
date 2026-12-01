@@ -138,6 +138,21 @@ fn win_set_convert_selected_preview(
     window.set_convert_result_preview(Image::default());
 }
 
+fn hydrate_convert_targets(
+    paths: &[String],
+    previous: &str,
+    targets: &Rc<RefCell<std::collections::HashMap<String, String>>>,
+) {
+    let mut selected = targets.borrow_mut();
+    for raw in paths {
+        let source = std::path::Path::new(raw);
+        let Some(target) = convert_target_override(source, previous) else { continue; };
+        if convert::available_targets(source).iter().any(|candidate| *candidate == target.as_str()) {
+            selected.insert(raw.clone(), target);
+        }
+    }
+}
+
 fn build_convert_overrides(
     paths: &[String],
     targets: &std::collections::HashMap<String, String>,
@@ -186,8 +201,11 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
     let mut selected_targets = convert_selected_targets.borrow_mut();
     let restored = convert_queue.lock().unwrap_or_else(|error| error.into_inner()).iter().cloned().collect::<Vec<_>>();
     for raw in restored {
-        if let Some(target) = convert_target_override(std::path::Path::new(&raw), &initial_overrides) {
-            selected_targets.insert(raw, target);
+        let source = std::path::Path::new(&raw);
+        if let Some(target) = convert_target_override(source, &initial_overrides) {
+            if convert::available_targets(source).iter().any(|candidate| *candidate == target.as_str()) {
+                selected_targets.insert(raw, target);
+            }
         }
     }
 }
@@ -221,12 +239,15 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
     let queue = convert_queue.clone();
     let statuses = convert_file_statuses.clone();
     let running = convert_running.clone();
+    let targets = convert_selected_targets.clone();
     win.on_convert_add_files(move || {
         let selected = rfd::FileDialog::new()
             .add_filter("Gambar, PDF & Office", &["jpg", "jpeg", "png", "webp", "bmp", "gif", "pdf", "docx", "xlsx", "pptx", "doc", "xls", "ppt", "odt", "ods", "odp", "rtf", "txt", "csv"])
             .pick_files().unwrap_or_default().into_iter()
             .map(|path| path.to_string_lossy().to_string()).collect::<Vec<_>>();
         if selected.is_empty() { return; }
+        let stored_overrides = load_convert_overrides();
+        hydrate_convert_targets(&selected, &stored_overrides, &targets);
         if running.load(std::sync::atomic::Ordering::Acquire) {
             if let Some(w) = weak.upgrade() {
                 w.set_convert_status("Selesaikan atau jeda batch sebelum menambahkan file".into());
@@ -419,6 +440,7 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
 {
     let weak = win.as_weak();
     let selected_paths = convert_selected_paths.clone();
+    let selected_targets = convert_selected_targets.clone();
     let last_output = convert_last_output.clone();
     let preview_page = convert_preview_page.clone();
     let preview_dpi = convert_preview_dpi.clone();
@@ -434,6 +456,8 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
             .collect::<Vec<_>>();
         if let (Some(first), Some(w)) = (selected.first(), weak.upgrade()) {
             *selected_paths.borrow_mut() = selected.clone();
+            let stored_overrides = w.get_convert_overrides_text().to_string();
+            hydrate_convert_targets(&selected, &stored_overrides, &selected_targets);
             w.set_convert_phase("idle".into());
             w.set_convert_history_text(format_convert_history().into());
             w.set_convert_files_text(format_convert_selection(&selected).into());
@@ -466,11 +490,11 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
     let active_file = convert_active_file.clone();
     let cancel_active_file = convert_cancel_active_file.clone();
     let output_dir = convert_output_dir.clone();
+    let selected_targets = convert_selected_targets.clone();
     win.on_convert_run(move |raw_path, raw_format, raw_quality, raw_dpi, raw_overrides| {
         let path = raw_path.to_string();
         let format = raw_format.to_string();
-        let overrides = raw_overrides.to_string();
-        save_convert_overrides(&overrides);
+        let previous_overrides = raw_overrides.to_string();
         let output_dir = output_dir.borrow().clone();
         let quality = raw_quality.to_string().parse::<u8>().unwrap_or(90).clamp(40, 100);
         let dpi = raw_dpi.to_string().parse::<u32>().unwrap_or(150).clamp(36, 400);
@@ -490,6 +514,11 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
                 w.set_convert_status("Pilih file terlebih dahulu".into());
             }
             return;
+        }
+        let overrides = build_convert_overrides(&paths, &selected_targets.borrow(), &previous_overrides);
+        save_convert_overrides(&overrides);
+        if let Some(w) = weak.upgrade() {
+            w.set_convert_overrides_text(overrides.clone().into());
         }
         if running.compare_exchange(
             false,
@@ -1069,6 +1098,7 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
     // mengirim HoveredFile/DroppedFile langsung ke jendela yang sedang dilihat pengguna.
     let weak = win.as_weak();
     let selected_paths = convert_selected_paths.clone();
+    let selected_targets = convert_selected_targets.clone();
     let last_output = convert_last_output.clone();
     let running = convert_running.clone();
     let queue = convert_queue.clone();
@@ -1105,6 +1135,8 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
                 }
 
                 let raw = path.to_string_lossy().to_string();
+                let stored_overrides = load_convert_overrides();
+                hydrate_convert_targets(std::slice::from_ref(&raw), &stored_overrides, &selected_targets);
                 let (paths, added) = {
                     let mut selected = selected_paths.borrow_mut();
                     let exists = selected.iter().any(|existing| existing.eq_ignore_ascii_case(&raw));
