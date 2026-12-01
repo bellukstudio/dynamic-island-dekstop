@@ -2,6 +2,7 @@
 
 use crate::*;
 use crate::convert_ui::ConvertHandles;
+use slint::winit_030::{winit, EventResult, WinitWindowAccessor};
 
 pub(crate) struct ConvertWindowHandle {
     win: ConvertWindow,
@@ -112,6 +113,30 @@ pub(crate) fn open_convert_window(main: &NotchWindow, slot: &ConvertWindowSlot) 
             }
         });
     }
+    // File Explorer drop pada jendela Convert: tampilkan overlay, lalu masukkan setiap file
+    // ke antrean Convert tanpa mengalihkan event ke jendela Notch utama.
+    {
+        let weak = convert.as_weak();
+        convert.window().on_winit_window_event(move |_native, event| {
+            if let Some(window) = weak.upgrade() {
+                match event {
+                    winit::event::WindowEvent::HoveredFile(_) => {
+                        window.set_convert_drag_over(true);
+                    }
+                    winit::event::WindowEvent::HoveredFileCancelled => {
+                        window.set_convert_drag_over(false);
+                    }
+                    winit::event::WindowEvent::DroppedFile(path) => {
+                        window.set_convert_drag_over(false);
+                        window.invoke_convert_drop_file(path.to_string_lossy().to_string().into());
+                    }
+                    _ => {}
+                }
+            }
+            EventResult::Propagate
+        });
+    }
+
     {
         let visible = visible.clone();
         convert.window().on_close_requested(move || {

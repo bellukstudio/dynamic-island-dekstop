@@ -292,6 +292,80 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
 }
 {
     let weak = win.as_weak();
+    let selected_paths = convert_selected_paths.clone();
+    let queue = convert_queue.clone();
+    let statuses = convert_file_statuses.clone();
+    let running = convert_running.clone();
+    let targets = convert_selected_targets.clone();
+    let preview_page = convert_preview_page.clone();
+    let preview_path = convert_preview_path.clone();
+    let preview_dpi = convert_preview_dpi.clone();
+    let weak_preview = weak.clone();
+    win.on_convert_drop_file(move |raw_path| {
+        let path = raw_path.to_string();
+        if path.trim().is_empty() { return; }
+        if running.load(std::sync::atomic::Ordering::Acquire) {
+            if let Some(w) = weak.upgrade() {
+                w.set_convert_status("Selesaikan atau jeda batch sebelum menambahkan file".into());
+            }
+            return;
+        }
+
+        let stored_overrides = load_convert_overrides();
+        hydrate_convert_targets(std::slice::from_ref(&path), &stored_overrides, &targets);
+        let mut added = false;
+        let should_select = {
+            let mut all = selected_paths.borrow_mut();
+            let was_empty = all.is_empty();
+            if !all.iter().any(|known| known.eq_ignore_ascii_case(&path)) {
+                all.push(path.clone());
+            }
+
+            let mut pending = queue.lock().unwrap_or_else(|error| error.into_inner());
+            let mut file_statuses = statuses.lock().unwrap_or_else(|error| error.into_inner());
+            let already_pending = pending.iter().any(|known| known.eq_ignore_ascii_case(&path));
+            let status_index = file_statuses.iter().position(|(known, _)| known.eq_ignore_ascii_case(&path));
+            let already_active = status_index.map(|index| {
+                matches!(file_statuses[index].1.as_str(), "Menunggu" | "Diproses")
+            }).unwrap_or(false);
+
+            if !already_pending && !already_active {
+                pending.push_back(path.clone());
+                if let Some(index) = status_index {
+                    file_statuses[index].1 = "Menunggu".to_string();
+                } else {
+                    file_statuses.push((path.clone(), "Menunggu".to_string()));
+                }
+                added = true;
+            }
+            save_convert_queue_state(&pending, &file_statuses);
+            was_empty
+        };
+
+        if let Some(w) = weak.upgrade() {
+            let all = selected_paths.borrow().clone();
+            if should_select {
+                win_set_convert_selected_preview(
+                    weak_preview.clone(), &selected_paths, &preview_page,
+                    &preview_path, &preview_dpi, &path
+                );
+            }
+            w.set_convert_phase("idle".into());
+            w.set_convert_history_text(format_convert_history().into());
+            w.set_convert_files_text(format_convert_selection(&all).into());
+            w.set_convert_queue_text(
+                format_convert_file_statuses(&statuses.lock().unwrap_or_else(|error| error.into_inner())).into()
+            );
+            w.set_convert_status(if added {
+                format!("File ditambahkan dari drag-and-drop · total {} file", all.len()).into()
+            } else {
+                format!("File sudah ada dalam daftar · total {} file", all.len()).into()
+            });
+        }
+    });
+}
+{
+    let weak = win.as_weak();
     let selected = convert_selected_paths.clone();
     let targets = convert_selected_targets.clone();
     let running = convert_running.clone();
