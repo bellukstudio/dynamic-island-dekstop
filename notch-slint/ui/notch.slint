@@ -5229,7 +5229,7 @@ component ConvertPage inherits VerticalLayout {
                     }
                 }
 
-                Rectangle {
+                if root.target-options.length > 0: Rectangle {
                     border-radius: 10px; background: Theme.chip.with-alpha(0.36);
                     border-width: 1px; border-color: Theme.text.with-alpha(0.10);
                     VerticalLayout {
@@ -5432,8 +5432,13 @@ component ConvertPage inherits VerticalLayout {
             if root.items.length > 0: HorizontalLayout {
                 alignment: end; spacing: 8px;
                 Chip { label: "＋ Tambah file"; padding-x: 12px; clicked => { root.add-files(); } }
-                Chip { label: "Konversi \{root.items.length} file"; padding-x: 16px; selected: true;
-                    clicked => { root.run(root.file-path, "auto", "\{Math.round(root.quality)}", "\{root.dpi}", root.overrides-text); }
+                if root.convertible-count > 0: Chip {
+                    label: "Konversi \\{root.convertible-count} file"; padding-x: 16px; selected: true;
+                    clicked => { root.run(root.file-path, "auto", "\\{Math.round(root.quality)}", "\\{root.dpi}", root.overrides-text); }
+                }
+                if root.convertible-count == 0: Text {
+                    text: "Tidak ada format file yang didukung";
+                    color: #e8a35b; font-size: 10px; vertical-alignment: center;
                 }
             }
         }
