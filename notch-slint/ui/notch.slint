@@ -5179,13 +5179,6 @@ component ConvertPage inherits VerticalLayout {
                 if root.items.length > 0: VerticalLayout {
                     spacing: 10px;
 
-                    HorizontalLayout {
-                        height: 22px;
-                        Text { text: "File yang akan dikonversi"; color: Theme.text; font-size: 13px; font-weight: 750; vertical-alignment: center; }
-                        Rectangle { horizontal-stretch: 1; }
-                        Text { text: "\{root.items.length} file"; color: Theme.text-faint; font-size: 10px; vertical-alignment: center; }
-                    }
-
                     // Daftar file tetap ringkas seperti kartu file pada Tauri; daftar panjang dapat digulir.
                     Flickable {
                         height: min(230px, max(66px, root.items.length * 72px));
@@ -5264,25 +5257,25 @@ component ConvertPage inherits VerticalLayout {
                                         }
                                     }
 
-                                    // Aksi ringkas per file: retry/cancel, pindah antrean, dan hapus.
+                                    // Aksi antrean lanjutan muncul saat panel kontrol dibuka agar kartu utama tetap ringkas.
                                     HorizontalLayout {
                                         spacing: 3px;
-                                        if item.status == "Gagal": Rectangle {
+                                        if root.advanced-open && item.status == "Gagal": Rectangle {
                                             width: 23px; height: 25px; border-radius: 7px; background: #f0808018;
                                             Text { text: "↻"; color: #f08080; font-size: 13px; horizontal-alignment: center; vertical-alignment: center; }
                                             TouchArea { clicked => { root.retry-one-failed(item.path); } }
                                         }
-                                        if item.status == "Menunggu" || item.status == "Diproses": Rectangle {
+                                        if root.advanced-open && (item.status == "Menunggu" || item.status == "Diproses"): Rectangle {
                                             width: 23px; height: 25px; border-radius: 7px; background: #e8a35b18;
                                             Text { text: "−"; color: #e8a35b; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
                                             TouchArea { clicked => { root.cancel-one-file(item.path); } }
                                         }
-                                        Rectangle {
+                                        if root.advanced-open: Rectangle {
                                             width: 23px; height: 25px; border-radius: 7px; background: #ffffff08;
                                             Text { text: "↑"; color: Theme.text-dim; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
                                             TouchArea { enabled: root.phase != "running"; clicked => { root.move-queue-file(item.path, -1); } }
                                         }
-                                        Rectangle {
+                                        if root.advanced-open: Rectangle {
                                             width: 23px; height: 25px; border-radius: 7px; background: #ffffff08;
                                             Text { text: "↓"; color: Theme.text-dim; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
                                             TouchArea { enabled: root.phase != "running"; clicked => { root.move-queue-file(item.path, 1); } }
