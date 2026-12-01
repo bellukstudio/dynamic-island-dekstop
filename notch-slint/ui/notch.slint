@@ -5642,28 +5642,33 @@ export component ConvertWindow inherits Window {
 
     Rectangle {
         width: parent.width; height: parent.height;
-        border-radius: 16px; border-width: 1px;
+        border-radius: 22px; border-width: 1px;
         border-color: Theme.text.with-alpha(0.15);
         background: Theme.body; clip: true;
         VerticalLayout {
             x: 0px; y: 0px; width: parent.width; height: parent.height; spacing: 0px;
             Rectangle {
-                height: 50px; background: Theme.body;
+                height: 66px; background: Theme.body;
                 HorizontalLayout {
-                    padding-left: 16px; padding-right: 12px; spacing: 10px; alignment: center;
+                    padding-left: 22px; padding-right: 18px; spacing: 13px;
                     Rectangle {
-                        width: 30px; height: 30px; border-radius: 9px;
-                        background: Theme.accent.with-alpha(0.15);
-                        Text { text: "↔"; color: Theme.accent; font-size: 19px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                        width: 40px; height: 40px; border-radius: 13px;
+                        background: Theme.accent;
+                        Path {
+                            x: 9px; y: 9px; width: 22px; height: 22px;
+                            viewbox-width: 24; viewbox-height: 24;
+                            commands: "M 17 3 L 21 7 L 17 11 M 21 7 H 8 A 4 4 0 0 0 4 11 M 7 21 L 3 17 L 7 13 M 3 17 H 16 A 4 4 0 0 0 20 13";
+                            fill: transparent; stroke: #ffffff; stroke-width: 2px;
+                            stroke-linecap: round; stroke-linejoin: round;
+                        }
                     }
                     VerticalLayout {
                         spacing: 1px;
-                        Text { text: "Convert"; color: Theme.text; font-size: 14px; font-weight: 800; }
-                        Text { text: "Ubah format gambar, PDF, dan dokumen Office"; color: Theme.text-faint; font-size: 9px; }
+                        Text { text: "Convert"; color: Theme.text; font-size: 17px; font-weight: 750; }
+                        Text { text: "Ubah format gambar, PDF, dan dokumen Office"; color: Theme.text-dim; font-size: 11px; }
                     }
                     Rectangle { horizontal-stretch: 1; }
-                    Text { text: "Ctrl + Alt + Shift + C"; color: Theme.text-faint; font-size: 9px; vertical-alignment: center; }
-                    RoundButton { size: 28px; commands: Icons.close; outline: true; clicked => { root.close-window(); } }
+                    RoundButton { size: 30px; commands: Icons.close; outline: true; clicked => { root.close-window(); } }
                 }
                 TouchArea {
                     x: 0px; y: 0px; width: parent.width - 58px; height: parent.height;
@@ -5735,7 +5740,7 @@ export component ConvertWindow inherits Window {
         }
 
         Rectangle {
-            x: 12px; y: 58px; width: parent.width - 24px; height: parent.height - 70px;
+            x: 12px; y: 74px; width: parent.width - 24px; height: parent.height - 86px;
             visible: root.convert-drag-over;
             background: Theme.accent.with-alpha(0.10);
             border-width: 2px; border-color: Theme.accent; border-radius: 12px;
