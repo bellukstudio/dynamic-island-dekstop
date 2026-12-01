@@ -220,27 +220,45 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
             .pick_files().unwrap_or_default().into_iter()
             .map(|path| path.to_string_lossy().to_string()).collect::<Vec<_>>();
         if selected.is_empty() { return; }
+        if running.load(std::sync::atomic::Ordering::Acquire) {
+            if let Some(w) = weak.upgrade() {
+                w.set_convert_status("Selesaikan atau jeda batch sebelum menambahkan file".into());
+            }
+            return;
+        }
         let mut added = 0usize;
         {
+            // Pertahankan file yang sudah dipilih sebelumnya; tombol Tambah file
+            // memperluas daftar seperti addPaths pada versi Tauri, bukan menggantinya.
+            let mut all = selected_paths.borrow_mut();
             let mut pending = queue.lock().unwrap_or_else(|error| error.into_inner());
             let mut file_statuses = statuses.lock().unwrap_or_else(|error| error.into_inner());
             for path in &selected {
-                if pending.contains(path) || file_statuses.iter().any(|(known, status)| known == path && (status == "Menunggu" || status == "Diproses")) { continue; }
+                if !all.iter().any(|known| known.eq_ignore_ascii_case(path)) {
+                    all.push(path.clone());
+                }
+                let already_pending = pending.iter().any(|known| known.eq_ignore_ascii_case(path));
+                let status_index = file_statuses.iter().position(|(known, _)| known.eq_ignore_ascii_case(path));
+                let already_active = status_index.map(|index| {
+                    matches!(file_statuses[index].1.as_str(), "Menunggu" | "Diproses")
+                }).unwrap_or(false);
+                if already_pending || already_active { continue; }
                 pending.push_back(path.clone());
-                file_statuses.push((path.clone(), "Menunggu".to_string()));
+                if let Some(index) = status_index {
+                    file_statuses[index].1 = "Menunggu".to_string();
+                } else {
+                    file_statuses.push((path.clone(), "Menunggu".to_string()));
+                }
                 added += 1;
             }
+            save_convert_queue_state(&pending, &file_statuses);
         }
-        if !running.load(std::sync::atomic::Ordering::Acquire) {
-            *selected_paths.borrow_mut() = queue.lock().unwrap_or_else(|error| error.into_inner()).iter().cloned().collect();
-        }
-        save_convert_queue_state(&queue.lock().unwrap_or_else(|error| error.into_inner()), &statuses.lock().unwrap_or_else(|error| error.into_inner()));
+        let all = selected_paths.borrow().clone();
         if let Some(w) = weak.upgrade() {
-            let all = selected_paths.borrow().clone();
             if let Some(first) = all.first() { w.set_convert_selected_path(first.clone().into()); }
             w.set_convert_files_text(format_convert_selection(&all).into());
             w.set_convert_queue_text(format_convert_file_statuses(&statuses.lock().unwrap_or_else(|error| error.into_inner())).into());
-            w.set_convert_status(format!("{added} file baru ditambahkan ke antrean").into());
+            w.set_convert_status(format!("{added} file baru ditambahkan · total {} file di daftar", all.len()).into());
         }
     });
 }
