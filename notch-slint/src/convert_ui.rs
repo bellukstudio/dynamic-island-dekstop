@@ -66,7 +66,11 @@ fn build_convert_file_items(
         }
 
         let default = convert::default_target(source).unwrap_or("");
-        let target = selected_targets.get(raw).map(String::as_str).unwrap_or(default).to_ascii_lowercase();
+        let saved_target = selected_targets.get(raw).map(String::as_str);
+        let target = saved_target
+            .filter(|saved| available.iter().any(|candidate| candidate.eq_ignore_ascii_case(saved)))
+            .unwrap_or(default)
+            .to_ascii_lowercase();
         if kind != "office" && (target == "jpg" || target == "pdf") && !available.is_empty() {
             needs_quality = true;
         }
@@ -137,11 +141,14 @@ fn win_set_convert_selected_preview(
 fn build_convert_overrides(
     paths: &[String],
     targets: &std::collections::HashMap<String, String>,
+    previous: &str,
 ) -> String {
     paths.iter().filter_map(|raw| {
         let target = targets.get(raw)?;
+        let quality = convert_quality_override(std::path::Path::new(raw), previous);
         let name = std::path::Path::new(raw).file_name().map(|value| value.to_string_lossy().into_owned()).unwrap_or_else(|| raw.clone());
-        Some(format!("{name}={target}"))
+        let quality_suffix = quality.map(|value| format!("@{value}")).unwrap_or_default();
+        Some(format!("{name}={target}{quality_suffix}"))
     }).collect::<Vec<_>>().join(";")
 }
 
@@ -274,9 +281,10 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
         if target.is_empty() { return; }
         targets.borrow_mut().insert(path, target);
         let paths = selected.borrow().clone();
-        let overrides = build_convert_overrides(&paths, &targets.borrow());
-        save_convert_overrides(&overrides);
         if let Some(w) = weak.upgrade() {
+            let previous = w.get_convert_overrides_text().to_string();
+            let overrides = build_convert_overrides(&paths, &targets.borrow(), &previous);
+            save_convert_overrides(&overrides);
             w.set_convert_overrides_text(overrides.into());
             w.set_convert_status("Format tujuan per file diperbarui".into());
         }
@@ -299,9 +307,10 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
                 }
             }
         }
-        let overrides = build_convert_overrides(&paths, &targets.borrow());
-        save_convert_overrides(&overrides);
         if let Some(w) = weak.upgrade() {
+            let previous = w.get_convert_overrides_text().to_string();
+            let overrides = build_convert_overrides(&paths, &targets.borrow(), &previous);
+            save_convert_overrides(&overrides);
             w.set_convert_overrides_text(overrides.into());
             w.set_convert_status(format!("Format seluruh file yang kompatibel diubah ke {}", target.to_ascii_uppercase()).into());
         }
