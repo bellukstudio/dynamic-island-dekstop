@@ -225,6 +225,139 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
 }
 {
     let weak = win.as_weak();
+    let selected = convert_selected_paths.clone();
+    let targets = convert_selected_targets.clone();
+    let running = convert_running.clone();
+    win.on_convert_set_target(move |raw_path, raw_target| {
+        if running.load(std::sync::atomic::Ordering::Acquire) { return; }
+        let path = raw_path.to_string();
+        let target = raw_target.to_string().to_ascii_lowercase();
+        if target.is_empty() { return; }
+        targets.borrow_mut().insert(path, target);
+        let paths = selected.borrow().clone();
+        let overrides = build_convert_overrides(&paths, &targets.borrow());
+        save_convert_overrides(&overrides);
+        if let Some(w) = weak.upgrade() {
+            w.set_convert_overrides_text(overrides.into());
+            w.set_convert_status("Format tujuan per file diperbarui".into());
+        }
+    });
+}
+{
+    let weak = win.as_weak();
+    let selected = convert_selected_paths.clone();
+    let targets = convert_selected_targets.clone();
+    let running = convert_running.clone();
+    win.on_convert_set_all_target(move |raw_target| {
+        if running.load(std::sync::atomic::Ordering::Acquire) { return; }
+        let target = raw_target.to_string().to_ascii_lowercase();
+        let paths = selected.borrow().clone();
+        {
+            let mut selected_targets = targets.borrow_mut();
+            for raw in &paths {
+                if convert::available_targets(std::path::Path::new(raw)).iter().any(|value| *value == target) {
+                    selected_targets.insert(raw.clone(), target.clone());
+                }
+            }
+        }
+        let overrides = build_convert_overrides(&paths, &targets.borrow());
+        save_convert_overrides(&overrides);
+        if let Some(w) = weak.upgrade() {
+            w.set_convert_overrides_text(overrides.into());
+            w.set_convert_status(format!("Format seluruh file yang kompatibel diubah ke {}", target.to_ascii_uppercase()).into());
+        }
+    });
+}
+{
+    let weak = win.as_weak();
+    win.on_convert_quality_changed(move |value| {
+        if let Some(w) = weak.upgrade() {
+            w.set_convert_quality(value.round().clamp(50.0, 100.0));
+        }
+    });
+}
+{
+    let weak = win.as_weak();
+    win.on_convert_dpi_selected(move |value| {
+        if let Some(w) = weak.upgrade() {
+            w.set_convert_dpi(value.clamp(72, 300));
+        }
+    });
+}
+{
+    let weak = win.as_weak();
+    let selected = convert_selected_paths.clone();
+    let preview_page = convert_preview_page.clone();
+    let preview_path = convert_preview_path.clone();
+    let preview_dpi = convert_preview_dpi.clone();
+    let weak_preview = weak.clone();
+    win.on_convert_select_file(move |raw_path| {
+        let path = raw_path.to_string();
+        if path.is_empty() { return; }
+        win_set_convert_selected_preview(
+            weak_preview.clone(), &selected, &preview_page, &preview_path, &preview_dpi, &path
+        );
+    });
+}
+{
+    let weak = win.as_weak();
+    let selected = convert_selected_paths.clone();
+    let queue = convert_queue.clone();
+    let statuses = convert_file_statuses.clone();
+    let targets = convert_selected_targets.clone();
+    let running = convert_running.clone();
+    let preview_page = convert_preview_page.clone();
+    let preview_path = convert_preview_path.clone();
+    let preview_dpi = convert_preview_dpi.clone();
+    let weak_preview = weak.clone();
+    win.on_convert_remove_file(move |raw_path| {
+        if running.load(std::sync::atomic::Ordering::Acquire) { return; }
+        let path = raw_path.to_string();
+        let paths = {
+            let mut selected = selected.borrow_mut();
+            selected.retain(|item| item != &path);
+            selected.clone()
+        };
+        queue.lock().unwrap_or_else(|error| error.into_inner()).retain(|item| item != &path);
+        statuses.lock().unwrap_or_else(|error| error.into_inner()).retain(|(item, _)| item != &path);
+        targets.borrow_mut().remove(&path);
+        save_convert_queue_state(&queue.lock().unwrap_or_else(|error| error.into_inner()), &statuses.lock().unwrap_or_else(|error| error.into_inner()));
+        let overrides = build_convert_overrides(&paths, &targets.borrow());
+        save_convert_overrides(&overrides);
+        if let Some(w) = weak.upgrade() {
+            w.set_convert_overrides_text(overrides.into());
+            if let Some(first) = paths.first() {
+                w.set_convert_selected_path(first.clone().into());
+                preview_page.set(0);
+                *preview_path.borrow_mut() = first.clone();
+                w.set_convert_preview_page_text("Memuat preview…".into());
+                request_convert_document_preview(weak_preview.clone(), first.clone(), 0, preview_dpi.get());
+            } else {
+                w.set_convert_selected_path("".into());
+                w.set_convert_source_preview(Image::default());
+                w.set_convert_result_preview(Image::default());
+                w.set_convert_preview_status("".into());
+                *preview_path.borrow_mut() = String::new();
+            }
+            w.set_convert_status(format!("{} file tersisa dalam daftar", paths.len()).into());
+        }
+    });
+}
+{
+    let weak = win.as_weak();
+    win.on_convert_again(move || {
+        if let Some(w) = weak.upgrade() {
+            w.set_convert_phase("idle".into());
+            w.set_convert_progress_value(0.0);
+            w.set_convert_progress_text("".into());
+            w.set_convert_eta_text("".into());
+            w.set_convert_status("Atur format lalu mulai konversi kembali".into());
+        }
+    });
+}
+
+{
+    let weak = win.as_weak();
     let selected_paths = convert_selected_paths.clone();
     let last_output = convert_last_output.clone();
     let preview_page = convert_preview_page.clone();
@@ -241,6 +374,7 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
             .collect::<Vec<_>>();
         if let (Some(first), Some(w)) = (selected.first(), weak.upgrade()) {
             *selected_paths.borrow_mut() = selected.clone();
+            w.set_convert_phase("idle".into());
             w.set_convert_history_text(format_convert_history().into());
             w.set_convert_files_text(format_convert_selection(&selected).into());
             preview_page.set(0);
@@ -302,6 +436,13 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
             return;
         }
         *last_output.lock().unwrap_or_else(|error| error.into_inner()) = None;
+        if let Some(w) = weak.upgrade() {
+            w.set_convert_phase("running".into());
+            w.set_convert_quality(quality as f32);
+            w.set_convert_dpi(dpi as i32);
+            w.set_convert_progress_text("0%".into());
+            w.set_convert_progress_value(0.0);
+        }
         cancel_requested.store(false, std::sync::atomic::Ordering::Release);
         pause_requested.store(false, std::sync::atomic::Ordering::Release);
         let total = paths.len();
@@ -527,6 +668,11 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
                 message.push_str(" · Gagal: ");
                 message.push_str(&failures.join(" | "));
             }
+            let final_statuses = file_statuses.lock().unwrap_or_else(|error| error.into_inner()).clone();
+            let succeeded = final_statuses.iter().filter(|(_, status)| status == "Berhasil").count();
+            let failed = final_statuses.iter().filter(|(_, status)| status == "Gagal").count();
+            let skipped = final_statuses.iter().filter(|(_, status)| status == "Dibatalkan" || status == "Dihapus").count();
+            let done_summary = format!("{succeeded} file berhasil · {failed} gagal · {skipped} dibatalkan");
             running_worker.store(false, std::sync::atomic::Ordering::Release);
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(w) = weak.upgrade() {
@@ -534,6 +680,8 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
                     let status_text = format_convert_file_statuses(&file_statuses.lock().unwrap_or_else(|error| error.into_inner()));
                     w.set_convert_queue_text(status_text.into());
                     w.set_convert_eta_text("Selesai".into());
+                    w.set_convert_done_summary(done_summary.into());
+                    w.set_convert_phase("done".into());
                     if !cancelled && !queue_cleared { w.set_convert_progress_value(100.0); }
                 }
             });
