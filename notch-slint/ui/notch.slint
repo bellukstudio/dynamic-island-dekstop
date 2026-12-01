@@ -3165,7 +3165,7 @@ component SpeechBubble inherits Rectangle {
             x: (root.visual-hud || root.visual-emoji != "") ? 48px : (root.visual-compact ? 10px : 14px);
             y: root.visual-compact ? 7px : 10px;
             width: Math.max(0px, root.visual-target-width - ((root.visual-hud || root.visual-emoji != "") ? 60px : (root.visual-compact ? 20px : 28px)));
-            height: Math.min(self.preferred-height, 68px);
+            height: Math.min(Math.max(self.preferred-height, root.visual-compact ? 16px : 28px), 68px);
             text: root.visual-message;
             color: #ffffff;
             font-size: 11px;
@@ -3174,11 +3174,11 @@ component SpeechBubble inherits Rectangle {
             overflow: root.visual-compact ? elide : clip;
         }
         det := Text {
-            x: root.visual-hud || root.visual-media-change ? 48px : 14px;
+            x: root.visual-hud || root.visual-media-change || root.visual-emoji != "" ? 48px : 14px;
             y: root.visual-hud ? 30px : msg.y + msg.height + 3px;
-            width: Math.max(0px, root.visual-target-width - (root.visual-hud || root.visual-media-change ? 60px : 28px));
+            width: Math.max(0px, root.visual-target-width - (root.visual-hud || root.visual-media-change || root.visual-emoji != "" ? 60px : 28px));
             height: root.visual-detail != "" && (!root.visual-compact || root.visual-media-change)
-                ? Math.min(self.preferred-height, root.visual-compact ? 15px : 34px) : 0px;
+                ? Math.min(Math.max(self.preferred-height, root.visual-compact ? 14px : 22px), root.visual-compact ? 15px : 34px) : 0px;
             text: root.visual-detail;
             color: #c7c9d1;
             font-size: root.visual-compact ? 9px : 9.5px;
@@ -5108,6 +5108,7 @@ component ConvertPage inherits VerticalLayout {
         }
     }
     if root.phase != "done": Flickable {
+        horizontal-stretch: 1;
         vertical-stretch: 1;
         content-width: self.width;
         content-height: max(self.height, content.preferred-height + 20px);
@@ -7396,7 +7397,7 @@ export component NotchWindow inherits Window {
                 Text {
                     x: 64px;
                     y: 8px;
-                    width: 300px;
+                    width: max(0px, parent.width - 78px);
                     height: 35px;
                     text: root.greeting-message;
                     color: Theme.text;
@@ -7404,21 +7405,21 @@ export component NotchWindow inherits Window {
                     font-weight: 700;
                     horizontal-alignment: center;
                     vertical-alignment: center;
-                    wrap: word-wrap;
-                    overflow: clip;
+                    wrap: no-wrap;
+                    overflow: elide;
                 }
                 Text {
                     x: 64px;
                     y: 43px;
-                    width: 300px;
+                    width: max(0px, parent.width - 78px);
                     height: 24px;
                     text: root.greeting-detail;
                     color: Theme.text-dim;
                     font-size: 10px;
                     horizontal-alignment: center;
                     vertical-alignment: center;
-                    wrap: word-wrap;
-                    overflow: clip;
+                    wrap: no-wrap;
+                    overflow: elide;
                 }
             }
 
@@ -7827,7 +7828,7 @@ export component NotchWindow inherits Window {
                 Text {
                     x: parent.compact-message ? 40px : 60px;
                     y: parent.media-change-message ? 4px : (parent.compact-message ? 5px : 9px);
-                    width: parent.compact-message ? 170px : 212px;
+                    width: max(0px, parent.width - (parent.compact-message ? 54px : 76px));
                     height: parent.media-change-message ? 16px : 30px;
                     text: root.message-animation-active && root.message-exiting
                         ? (root.message-is-nudge ? root.message-nudge-text : root.message-reminder-text)
@@ -7837,12 +7838,12 @@ export component NotchWindow inherits Window {
                     font-weight: 700;
                     vertical-alignment: center;
                     wrap: parent.compact-message ? no-wrap : word-wrap;
-                    overflow: parent.compact-message ? elide : clip;
+                    overflow: elide;
                 }
                 Text {
                     x: parent.compact-message ? 40px : 60px;
                     y: parent.media-change-message ? 21px : 40px;
-                    width: parent.compact-message ? 170px : 212px;
+                    width: max(0px, parent.width - (parent.compact-message ? 54px : 76px));
                     height: parent.media-change-message ? 14px : 20px;
                     visible: !parent.compact-message || parent.media-change-message;
                     text: root.message-animation-active && root.message-exiting
@@ -7852,7 +7853,7 @@ export component NotchWindow inherits Window {
                     font-size: parent.media-change-message ? 9px : 10px;
                     vertical-alignment: center;
                     wrap: parent.compact-message ? no-wrap : word-wrap;
-                    overflow: parent.compact-message ? elide : clip;
+                    overflow: elide;
                 }
             }
 
