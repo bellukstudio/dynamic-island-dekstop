@@ -5032,6 +5032,7 @@ component ConvertPage inherits VerticalLayout {
     in property <string> status: "Seret file ke sini atau pilih dari komputer";
     in property <string> progress-text: "";
     in property <string> history-text: "Belum ada riwayat konversi";
+    in property <string> queue-text: "Antrean kosong";
     in property <string> output-dir-text: "";
     in property <string> eta-text: "";
     in property <string> preview-page-text: "Halaman 1 / 1";
@@ -5051,6 +5052,7 @@ component ConvertPage inherits VerticalLayout {
     in property <int> dpi: 150;
     in property <bool> quality-visible: false;
     in property <bool> dpi-visible: false;
+    property <bool> advanced-open: false;
 
     callback run(string, string, string, string, string);
     callback pick-output-dir();
@@ -5080,6 +5082,11 @@ component ConvertPage inherits VerticalLayout {
     callback cancel-one-file(string);
     callback again();
     callback finish();
+    callback drop-file(string);
+
+    changed phase => {
+        if (root.phase == "running") { root.advanced-open = true; }
+    }
 
     alignment: stretch;
     spacing: 0px;
@@ -5089,7 +5096,7 @@ component ConvertPage inherits VerticalLayout {
         background: transparent;
         VerticalLayout {
             alignment: center;
-            spacing: 14px;
+            spacing: 12px;
             Rectangle {
                 width: 76px; height: 76px; border-radius: 38px;
                 background: Theme.ok.with-alpha(0.14);
@@ -5107,102 +5114,145 @@ component ConvertPage inherits VerticalLayout {
             }
         }
     }
-    if root.phase != "done": Flickable {
-        horizontal-stretch: 1;
-        vertical-stretch: 1;
-        content-width: self.width;
-        content-height: max(self.height, content.preferred-height + 20px);
-        content := VerticalLayout {
-            width: parent.width;
-            padding-left: 16px;
-            padding-right: 16px;
-            padding-top: 12px;
-            padding-bottom: 16px;
-            spacing: 12px;
 
-            if root.items.length == 0: Rectangle {
-                height: 290px;
-                border-radius: 14px;
-                border-width: 1px;
-                border-color: root.phase == "running" ? Theme.accent : Theme.text.with-alpha(0.18);
-                background: root.phase == "running" ? Theme.accent.with-alpha(0.06) : Theme.chip.with-alpha(0.28);
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 9px;
-                    Rectangle {
-                        width: 58px; height: 58px; border-radius: 18px;
-                        background: Theme.accent.with-alpha(0.13);
-                        Text { text: "⇧"; color: Theme.accent; font-size: 34px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-                    }
-                    Text { text: "Seret file ke sini"; color: Theme.text; font-size: 21px; font-weight: 800; horizontal-alignment: center; }
-                    Text { text: "atau pilih dari komputer · bisa banyak file sekaligus"; color: Theme.text-dim; font-size: 11px; horizontal-alignment: center; }
-                    Chip { label: "＋  Pilih file"; padding-x: 18px; selected: true; clicked => { root.pick-file(); } }
-                    Text { text: "JPG · PNG · WEBP · BMP · GIF · PDF · DOCX · XLSX · PPTX"; color: Theme.text-faint; font-size: 10px; horizontal-alignment: center; }
-                    Text { text: "Gambar ⇄ PDF  ·  PDF → Gambar  ·  Office → PDF"; color: Theme.text-faint; font-size: 10px; horizontal-alignment: center; }
-                }
-            }
+    if root.phase != "done": VerticalLayout {
+        spacing: 0px;
 
-            if root.items.length > 0: VerticalLayout {
-                spacing: 9px;
-                HorizontalLayout {
-                    Text { text: "File yang akan dikonversi"; color: Theme.text; font-size: 13px; font-weight: 800; vertical-alignment: center; }
-                    Rectangle { horizontal-stretch: 1; }
-                    Text { text: "\{root.items.length} file"; color: Theme.text-faint; font-size: 10px; vertical-alignment: center; }
-                }
+        Flickable {
+            horizontal-stretch: 1;
+            vertical-stretch: 1;
+            content-width: root.width;
+            content-height: max(self.height, content.preferred-height + 16px);
 
-                Flickable {
-                    height: min(222px, max(72px, root.items.length * 70px));
-                    content-width: self.width;
-                    content-height: max(self.height, root.items.length * 70px);
+            content := VerticalLayout {
+                width: root.width;
+                padding-left: 22px;
+                padding-right: 22px;
+                padding-top: 12px;
+                padding-bottom: 12px;
+                spacing: 13px;
+
+                // Tampilan kosong seperti dropzone Convert versi Tauri.
+                if root.items.length == 0: Rectangle {
+                    vertical-stretch: 1;
+                    min-height: 410px;
+                    border-radius: 18px;
+                    border-width: 1px;
+                    border-color: root.phase == "running" ? Theme.accent : Theme.text.with-alpha(0.18);
+                    background: root.phase == "running" ? Theme.accent.with-alpha(0.06) : #ffffff06;
 
                     VerticalLayout {
-                        width: parent.width;
-                        spacing: 6px;
-                        for item[i] in root.items: Rectangle {
-                            height: 64px;
-                            border-radius: 10px;
-                            border-width: item.selected ? 1px : 1px;
-                            border-color: item.selected ? Theme.accent.with-alpha(0.6) : Theme.text.with-alpha(0.10);
-                            background: item.selected ? Theme.accent.with-alpha(0.09) : Theme.chip.with-alpha(0.42);
-                            HorizontalLayout {
-                                padding-left: 10px; padding-right: 10px; padding-top: 7px; padding-bottom: 7px;
-                                spacing: 9px; alignment: center;
-                                Rectangle {
-                                    width: 43px; height: 43px; border-radius: 9px;
-                                    background: item.kind == "pdf" ? #d9484826 : (item.kind == "office" ? #4387e226 : #34a87926);
-                                    border-width: 1px;
-                                    border-color: item.kind == "pdf" ? #d9484860 : (item.kind == "office" ? #4387e260 : #34a87960);
-                                    Text { text: item.extension; color: item.kind == "pdf" ? #f28b82 : (item.kind == "office" ? #82b6ff : #79d7ab); font-size: 9px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
-                                }
-                                VerticalLayout {
-                                    horizontal-stretch: 1;
-                                    spacing: 3px;
-                                    Text { text: item.name; color: Theme.text; font-size: 11px; font-weight: 700; overflow: elide; }
-                                    Text {
-                                        text: item.size-text + (item.detail == "" ? "" : " · " + item.detail);
-                                        color: Theme.text-faint; font-size: 9px; overflow: elide;
+                        alignment: center;
+                        spacing: 10px;
+
+                        Rectangle {
+                            width: 70px; height: 70px; border-radius: 22px;
+                            background: Theme.accent.with-alpha(0.16);
+                            border-width: 1px; border-color: Theme.accent.with-alpha(0.34);
+                            Path {
+                                x: 18px; y: 18px; width: 34px; height: 34px;
+                                viewbox-width: 24; viewbox-height: 24;
+                                commands: "M 12 16 V 4 M 7 9 L 12 4 L 17 9 M 4 16 V 20 H 20 V 16";
+                                fill: transparent; stroke: Theme.accent; stroke-width: 1.8px;
+                                stroke-line-cap: round; stroke-line-join: round;
+                            }
+                        }
+                        Text { text: root.phase == "running" ? "Konversi sedang berjalan" : "Seret file ke sini"; color: Theme.text; font-size: 18px; font-weight: 750; horizontal-alignment: center; }
+                        Text { text: "atau pilih dari komputer — bisa banyak file sekaligus"; color: Theme.text-dim; font-size: 11px; horizontal-alignment: center; }
+                        Rectangle {
+                            height: 38px; min-width: 118px; border-radius: 11px;
+                            background: Theme.accent;
+                            Text { text: "＋  Pilih file"; color: #ffffff; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                            TouchArea { enabled: root.phase != "running"; clicked => { root.pick-file(); } }
+                        }
+                        HorizontalLayout {
+                            alignment: center; spacing: 6px;
+                            Chip { label: "JPG · PNG · WEBP · BMP · GIF"; padding-x: 9px; }
+                            Chip { label: "Gambar → PDF"; padding-x: 9px; }
+                            Chip { label: "PDF → Gambar"; padding-x: 9px; }
+                        }
+                        Chip { label: "DOCX · XLSX · PPTX → PDF (tanpa LibreOffice)"; padding-x: 10px; }
+                    }
+                    TouchArea { enabled: root.phase != "running"; clicked => { root.pick-file(); } }
+                }
+
+                if root.items.length > 0: VerticalLayout {
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        height: 22px;
+                        Text { text: "File yang akan dikonversi"; color: Theme.text; font-size: 13px; font-weight: 750; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text { text: "\{root.items.length} file"; color: Theme.text-faint; font-size: 10px; vertical-alignment: center; }
+                    }
+
+                    // Daftar file tetap ringkas seperti kartu file pada Tauri; daftar panjang dapat digulir.
+                    Flickable {
+                        height: min(230px, max(66px, root.items.length * 72px));
+                        content-width: root.width - 44px;
+                        content-height: max(self.height, root.items.length * 72px);
+
+                        VerticalLayout {
+                            width: root.width - 44px;
+                            spacing: 7px;
+                            for item[i] in root.items: Rectangle {
+                                height: 65px;
+                                border-radius: 14px;
+                                border-width: 1px;
+                                border-color: item.selected ? Theme.accent.with-alpha(0.52) : Theme.text.with-alpha(0.10);
+                                background: item.selected ? Theme.accent.with-alpha(0.07) : #ffffff08;
+
+                                HorizontalLayout {
+                                    padding-left: 12px; padding-right: 10px;
+                                    padding-top: 9px; padding-bottom: 9px;
+                                    spacing: 10px;
+
+                                    Rectangle {
+                                        width: 44px; height: 44px; border-radius: 12px;
+                                        background: item.kind == "pdf" ? #e94e552e : (item.kind == "office" ? #4387e226 : (item.kind == "image" ? #8b7bff30 : #7b81942e));
+                                        border-width: 1px;
+                                        border-color: item.kind == "pdf" ? #e94e5570 : (item.kind == "office" ? #4387e260 : (item.kind == "image" ? #8b7bff70 : #7b819460));
+                                        Text {
+                                            text: item.extension;
+                                            color: item.kind == "pdf" ? #ff8888 : (item.kind == "office" ? #82b6ff : (item.kind == "image" ? #c2baff : #c0c4d0));
+                                            font-size: 10px; font-weight: 800;
+                                            horizontal-alignment: center; vertical-alignment: center;
+                                        }
                                     }
-                                }
-                                VerticalLayout {
-                                    width: 110px; spacing: 3px;
+
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 3px;
+                                        Text { text: item.name; color: Theme.text; font-size: 12px; font-weight: 700; overflow: elide; }
+                                        Text {
+                                            text: item.size-text + (item.detail == "" ? "" : " · " + item.detail);
+                                            color: item.status == "Gagal" ? #f08080 : (item.status == "Tak didukung" ? #e8a35b : Theme.text-faint);
+                                            font-size: 9px; overflow: elide;
+                                        }
+                                    }
+
+                                    Text { text: item.extension; color: Theme.text-dim; font-size: 10px; font-weight: 700; vertical-alignment: center; }
+                                    Text { text: "→"; color: Theme.text-faint; font-size: 14px; vertical-alignment: center; }
+
                                     if item.convertible: ComboBox {
-                                        width: 110px; height: 29px;
+                                        width: 82px; height: 31px;
                                         enabled: root.phase != "running";
                                         model: item.targets;
                                         current-value: item.target;
                                         selected(value) => { root.set-target(item.path, value); }
                                     }
+                                    if !item.convertible: Rectangle {
+                                        width: 82px; height: 29px; border-radius: 9px;
+                                        background: #e8a35b18;
+                                        Text { text: "Tidak didukung"; color: #e8a35b; font-size: 8px; horizontal-alignment: center; vertical-alignment: center; }
+                                    }
+
                                     Rectangle {
-                                        width: 94px; height: 19px; border-radius: 10px;
+                                        width: 58px; height: 23px; border-radius: 12px;
                                         background: item.status == "Gagal" ? #f0808026
-                                            : (item.status == "Berhasil" ? Theme.ok.with-alpha(0.16)
-                                            : (item.status == "Diproses" ? Theme.accent.with-alpha(0.18)
-                                            : (item.status == "Tak didukung" ? #e8a35b26 : Theme.text.with-alpha(0.07))));
-                                        border-width: 1px;
-                                        border-color: item.status == "Gagal" ? #f0808050
-                                            : (item.status == "Berhasil" ? Theme.ok.with-alpha(0.34)
-                                            : (item.status == "Diproses" ? Theme.accent.with-alpha(0.38)
-                                            : (item.status == "Tak didukung" ? #e8a35b50 : Theme.text.with-alpha(0.10))));
+                                            : (item.status == "Berhasil" ? Theme.ok.with-alpha(0.15)
+                                            : (item.status == "Diproses" ? Theme.accent.with-alpha(0.20)
+                                            : (item.status == "Tak didukung" ? #e8a35b24 : Theme.text.with-alpha(0.07))));
                                         Text {
                                             text: item.status;
                                             color: item.status == "Gagal" ? #f08080
@@ -5213,232 +5263,304 @@ component ConvertPage inherits VerticalLayout {
                                             horizontal-alignment: center; vertical-alignment: center;
                                         }
                                     }
+
+                                    // Aksi ringkas per file: retry/cancel, pindah antrean, dan hapus.
+                                    HorizontalLayout {
+                                        spacing: 3px;
+                                        if item.status == "Gagal": Rectangle {
+                                            width: 23px; height: 25px; border-radius: 7px; background: #f0808018;
+                                            Text { text: "↻"; color: #f08080; font-size: 13px; horizontal-alignment: center; vertical-alignment: center; }
+                                            TouchArea { clicked => { root.retry-one-failed(item.path); } }
+                                        }
+                                        if item.status == "Menunggu" || item.status == "Diproses": Rectangle {
+                                            width: 23px; height: 25px; border-radius: 7px; background: #e8a35b18;
+                                            Text { text: "−"; color: #e8a35b; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+                                            TouchArea { clicked => { root.cancel-one-file(item.path); } }
+                                        }
+                                        Rectangle {
+                                            width: 23px; height: 25px; border-radius: 7px; background: #ffffff08;
+                                            Text { text: "↑"; color: Theme.text-dim; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
+                                            TouchArea { enabled: root.phase != "running"; clicked => { root.move-queue-file(item.path, -1); } }
+                                        }
+                                        Rectangle {
+                                            width: 23px; height: 25px; border-radius: 7px; background: #ffffff08;
+                                            Text { text: "↓"; color: Theme.text-dim; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
+                                            TouchArea { enabled: root.phase != "running"; clicked => { root.move-queue-file(item.path, 1); } }
+                                        }
+                                        Rectangle {
+                                            width: 23px; height: 25px; border-radius: 7px; background: #ffffff08;
+                                            Text { text: "×"; color: #f08080; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+                                            TouchArea { enabled: root.phase != "running"; clicked => { root.remove-file(item.path); } }
+                                        }
+                                    }
                                 }
-                                HorizontalLayout {
-                                    spacing: 2px;
-                                    if item.status == "Gagal": Chip { label: "↻"; clicked => { root.retry-one-failed(item.path); } }
-                                    if item.status == "Menunggu" || item.status == "Diproses": Chip { label: "−"; clicked => { root.cancel-one-file(item.path); } }
-                                    Chip { label: "↑"; clicked => { root.move-queue-file(item.path, -1); } }
-                                    Chip { label: "↓"; clicked => { root.move-queue-file(item.path, 1); } }
-                                    Chip { label: "×"; clicked => { root.remove-file(item.path); } }
-                                }
-                            }
-                            TouchArea {
-                                x: 0px; y: 0px; width: 310px; height: parent.height;
-                                clicked => { root.select-file(item.path); }
-                            }
-                        }
-                    }
-                }
 
-                if root.target-options.length > 0: Rectangle {
-                    border-radius: 10px; background: Theme.chip.with-alpha(0.36);
-                    border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                    VerticalLayout {
-                        padding: 10px; spacing: 8px;
-                        HorizontalLayout {
-                            Text { text: "Ubah semua ke"; color: Theme.text-dim; font-size: 10px; vertical-alignment: center; }
-                            Rectangle { horizontal-stretch: 1; }
-                            Text { text: "format yang didukung"; color: Theme.text-faint; font-size: 9px; vertical-alignment: center; }
-                        }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            for target in root.target-options: Chip {
-                                label: target; padding-x: 8px;
-                                clicked => { root.set-all-target(target); }
-                            }
-                        }
-                    }
-                }
-
-                if root.quality-visible: Rectangle {
-                    border-radius: 10px; background: Theme.chip.with-alpha(0.36);
-                    border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                    VerticalLayout {
-                        padding: 10px; spacing: 5px;
-                        HorizontalLayout {
-                            Text { text: "Kualitas JPEG / PDF dari gambar"; color: Theme.text-dim; font-size: 10px; }
-                            Rectangle { horizontal-stretch: 1; }
-                            Text { text: "\{Math.round(root.quality)}%"; color: Theme.text; font-size: 18px; font-weight: 800; }
-                        }
-                        Slider {
-                            minimum: 50; maximum: 100; step: 5;
-                            value: root.quality;
-                            changed(value) => { root.quality-changed(value); }
-                        }
-                        HorizontalLayout {
-                            Text { text: "Ukuran lebih kecil"; color: Theme.text-faint; font-size: 9px; }
-                            Rectangle { horizontal-stretch: 1; }
-                            Text { text: "Kualitas lebih tinggi"; color: Theme.text-faint; font-size: 9px; }
-                        }
-                    }
-                }
-
-                if root.dpi-visible: Rectangle {
-                    border-radius: 10px; background: Theme.chip.with-alpha(0.36);
-                    border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                    VerticalLayout {
-                        padding: 10px; spacing: 8px;
-                        HorizontalLayout {
-                            Text { text: "Resolusi halaman PDF"; color: Theme.text-dim; font-size: 10px; vertical-alignment: center; }
-                            Rectangle { horizontal-stretch: 1; }
-                            Text { text: "\{root.dpi} DPI"; color: Theme.text; font-size: 13px; font-weight: 800; }
-                        }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            for value in [72, 100, 150, 200, 300]: Chip {
-                                label: "\{value} DPI";
-                                selected: root.dpi == value;
-                                clicked => { root.dpi-selected(value); }
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    border-radius: 10px; background: Theme.chip.with-alpha(0.36);
-                    border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                    VerticalLayout {
-                        padding: 10px; spacing: 8px;
-                        HorizontalLayout {
-                            Text { text: "Folder hasil"; color: Theme.text-dim; font-size: 10px; vertical-alignment: center; }
-                            Rectangle { horizontal-stretch: 1; }
-                            Chip { label: "Pilih folder"; padding-x: 8px; clicked => { root.pick-output-dir(); } }
-                        }
-                        Text { text: root.output-dir-text == "" ? "Folder yang sama dengan file sumber" : root.output-dir-text; color: Theme.text-faint; font-size: 9px; overflow: elide; }
-                    }
-                }
-
-                Rectangle {
-                    border-radius: 10px; background: Theme.chip.with-alpha(0.36);
-                    border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                    VerticalLayout {
-                        padding: 10px; spacing: 8px;
-                        HorizontalLayout {
-                            Text { text: "Preview dokumen dan gambar"; color: Theme.text; font-size: 12px; font-weight: 800; }
-                            Rectangle { horizontal-stretch: 1; }
-                            Text { text: root.preview-page-text; color: Theme.text-faint; font-size: 9px; }
-                        }
-                        HorizontalLayout {
-                            spacing: 10px;
-                            Rectangle {
-                                horizontal-stretch: 1; height: 205px; border-radius: 8px;
-                                background: #00000028; border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                                VerticalLayout {
-                                    padding: 6px; spacing: 4px;
-                                    Text { text: "SUMBER"; color: Theme.text-faint; font-size: 9px; font-weight: 700; }
-                                    Image { source: root.source-preview; horizontal-stretch: 1; vertical-stretch: 1; image-fit: contain; }
-                                }
-                            }
-                            Rectangle {
-                                horizontal-stretch: 1; height: 205px; border-radius: 8px;
-                                background: #00000028; border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                                VerticalLayout {
-                                    padding: 6px; spacing: 4px;
-                                    Text { text: "HASIL"; color: Theme.text-faint; font-size: 9px; font-weight: 700; }
-                                    Image { source: root.result-preview; horizontal-stretch: 1; vertical-stretch: 1; image-fit: contain; }
+                                TouchArea {
+                                    x: 0px; y: 0px; width: 270px; height: parent.height;
+                                    clicked => { root.select-file(item.path); }
                                 }
                             }
                         }
-                        HorizontalLayout {
-                            alignment: center; spacing: 6px;
-                            Chip { label: "‹"; clicked => { root.preview-prev(); } }
-                            Chip { label: "›"; clicked => { root.preview-next(); } }
-                            Chip { label: "−"; clicked => { root.preview-zoom-out(); } }
-                            Text { text: root.preview-zoom-text; color: Theme.text-faint; font-size: 9px; vertical-alignment: center; }
-                            Chip { label: "+"; clicked => { root.preview-zoom-in(); } }
-                            Rectangle { horizontal-stretch: 1; }
-                            Text { text: root.preview-status; color: #e8a35b; font-size: 9px; }
-                        }
                     }
-                }
 
-                Rectangle {
-                    border-radius: 10px; background: Theme.chip.with-alpha(0.36);
-                    border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                    VerticalLayout {
-                        padding: 10px; spacing: 7px;
-                        HorizontalLayout {
-                            Text { text: "Antrean konversi"; color: Theme.text; font-size: 12px; font-weight: 800; }
-                            Rectangle { horizontal-stretch: 1; }
-                            Text { text: root.progress-text; color: Theme.accent; font-size: 10px; }
-                        }
-                        Rectangle {
-                            height: 7px; border-radius: 4px; background: Theme.track;
-                            Rectangle {
-                                width: parent.width * clamp(root.progress-value, 0, 100) / 100;
-                                height: parent.height; border-radius: 4px; background: Theme.accent;
-                                animate width { duration: 180ms; easing: ease-out; }
-                            }
-                        }
-                        HorizontalLayout {
-                            Text { text: root.eta-text; color: Theme.text-faint; font-size: 9px; }
-                            Rectangle { horizontal-stretch: 1; }
-                            Text { text: root.status; color: Theme.text-dim; font-size: 9px; }
-                        }
-                        HorizontalLayout {
-                            spacing: 6px;
-                            Chip { label: "Jeda"; clicked => { root.pause(); } }
-                            Chip { label: "Lanjut"; clicked => { root.resume(); } }
-                            Chip { label: "Batalkan"; clicked => { root.cancel(); } }
-                            Chip { label: "Bersihkan selesai"; clicked => { root.remove-finished(); } }
-                            Chip { label: "Coba ulang gagal"; clicked => { root.retry-failed(); } }
-                            Chip { label: "Kosongkan"; clicked => { root.clear-queue(); } }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                border-radius: 10px; background: Theme.chip.with-alpha(0.30);
-                border-width: 1px; border-color: Theme.text.with-alpha(0.10);
-                VerticalLayout {
-                    padding: 10px; spacing: 7px;
-                    HorizontalLayout {
-                        Text { text: "Riwayat konversi"; color: Theme.text; font-size: 12px; font-weight: 800; }
-                        Rectangle { horizontal-stretch: 1; }
-                        Chip { label: "Ekspor CSV"; clicked => { root.export-history(); } }
-                        Chip { label: "Bersihkan"; clicked => { root.clear-history(); } }
-                    }
-                    if root.history-items.length == 0: Text { text: "Belum ada riwayat konversi"; color: Theme.text-faint; font-size: 10px; }
-                    if root.history-items.length > 0: Flickable {
-                        height: min(132px, root.history-items.length * 43px);
-                        content-width: self.width;
-                        content-height: max(self.height, root.history-items.length * 43px);
-
+                    // Semua pengaturan umum ada dalam satu panel seperti versi Tauri.
+                    if root.target-options.length > 0 || root.quality-visible || root.dpi-visible: Rectangle {
+                        border-radius: 17px;
+                        background: #ffffff07;
+                        border-width: 1px; border-color: Theme.text.with-alpha(0.11);
                         VerticalLayout {
-                            width: parent.width; spacing: 4px;
-                            for entry in root.history-items: Rectangle {
-                                height: 39px; border-radius: 7px;
-                                background: Theme.body.with-alpha(0.52);
+                            padding-left: 16px; padding-right: 16px;
+                            padding-top: 12px; padding-bottom: 12px;
+                            spacing: 10px;
+
+                            if root.target-options.length > 0: HorizontalLayout {
+                                height: 30px;
+                                Text { text: "Ubah semua ke"; color: Theme.text-dim; font-size: 11px; font-weight: 650; vertical-alignment: center; }
+                                Rectangle { horizontal-stretch: 1; }
+                                for target in root.target-options: Chip {
+                                    label: target; padding-x: 11px;
+                                    clicked => { root.set-all-target(target); }
+                                }
+                            }
+
+                            if root.quality-visible: VerticalLayout {
+                                spacing: 4px;
+                                if root.target-options.length > 0: Rectangle { height: 1px; background: Theme.text.with-alpha(0.08); }
                                 HorizontalLayout {
-                                    padding-left: 8px; padding-right: 8px; spacing: 8px; alignment: center;
+                                    Text { text: "Kualitas JPEG / PDF dari gambar"; color: Theme.text-dim; font-size: 11px; vertical-alignment: center; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Text { text: "\{Math.round(root.quality)}%"; color: Theme.text; font-size: 15px; font-weight: 800; vertical-alignment: center; }
+                                }
+                                Slider {
+                                    minimum: 50; maximum: 100; step: 5;
+                                    value: root.quality;
+                                    changed(value) => { root.quality-changed(value); }
+                                }
+                                HorizontalLayout {
+                                    Text { text: "Ukuran lebih kecil"; color: Theme.text-faint; font-size: 9px; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Text { text: "Kualitas lebih tinggi"; color: Theme.text-faint; font-size: 9px; }
+                                }
+                            }
+
+                            if root.dpi-visible: VerticalLayout {
+                                spacing: 8px;
+                                if root.target-options.length > 0 || root.quality-visible: Rectangle { height: 1px; background: Theme.text.with-alpha(0.08); }
+                                HorizontalLayout {
+                                    Text { text: "Resolusi halaman PDF (DPI)"; color: Theme.text-dim; font-size: 11px; font-weight: 650; vertical-alignment: center; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Text { text: "\{root.dpi} DPI"; color: Theme.text; font-size: 12px; font-weight: 800; vertical-alignment: center; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    for value in [72, 100, 150, 200, 300]: Chip {
+                                        label: "\{value}";
+                                        selected: root.dpi == value;
+                                        clicked => { root.dpi-selected(value); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Panel lanjutan dibuat terlipat secara default agar tampilan utama tetap seperti Tauri.
+                    Rectangle {
+                        height: 42px; border-radius: 11px;
+                        background: Theme.chip.with-alpha(0.30);
+                        border-width: 1px; border-color: Theme.text.with-alpha(0.10);
+                        HorizontalLayout {
+                            padding-left: 12px; padding-right: 12px; spacing: 8px;
+                            Text { text: root.advanced-open ? "−" : "+"; color: Theme.accent; font-size: 16px; font-weight: 800; vertical-alignment: center; }
+                            Text { text: "Preview, folder output, antrean & riwayat"; color: Theme.text; font-size: 11px; font-weight: 700; vertical-alignment: center; }
+                            Rectangle { horizontal-stretch: 1; }
+                            Text { text: root.advanced-open ? "Sembunyikan" : "Tampilkan"; color: Theme.text-dim; font-size: 10px; vertical-alignment: center; }
+                        }
+                        TouchArea { clicked => { root.advanced-open = !root.advanced-open; } }
+                    }
+
+                    if root.advanced-open: VerticalLayout {
+                        spacing: 10px;
+
+                        // Folder keluaran.
+                        Rectangle {
+                            border-radius: 12px; background: #ffffff06;
+                            border-width: 1px; border-color: Theme.text.with-alpha(0.10);
+                            VerticalLayout {
+                                padding: 12px; spacing: 7px;
+                                HorizontalLayout {
+                                    Text { text: "Folder hasil"; color: Theme.text; font-size: 11px; font-weight: 700; vertical-alignment: center; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Chip { label: "Pilih folder"; padding-x: 10px; clicked => { root.pick-output-dir(); } }
+                                }
+                                Text { text: root.output-dir-text == "" ? "Folder yang sama dengan file sumber" : root.output-dir-text; color: Theme.text-faint; font-size: 10px; overflow: elide; }
+                            }
+                        }
+
+                        // Preview sumber dan hasil.
+                        Rectangle {
+                            border-radius: 12px; background: #ffffff06;
+                            border-width: 1px; border-color: Theme.text.with-alpha(0.10);
+                            VerticalLayout {
+                                padding: 12px; spacing: 8px;
+                                HorizontalLayout {
+                                    Text { text: "Preview sumber & hasil"; color: Theme.text; font-size: 12px; font-weight: 800; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Text { text: root.preview-page-text; color: Theme.text-faint; font-size: 9px; vertical-alignment: center; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 10px;
                                     Rectangle {
-                                        width: 7px; height: 7px; border-radius: 4px;
-                                        background: entry.status == "Berhasil" ? Theme.ok : #e27777;
+                                        horizontal-stretch: 1; height: 180px; border-radius: 9px;
+                                        background: #00000028; border-width: 1px; border-color: Theme.text.with-alpha(0.10);
+                                        VerticalLayout {
+                                            padding: 7px; spacing: 5px;
+                                            Text { text: "SUMBER"; color: Theme.text-faint; font-size: 9px; font-weight: 800; }
+                                            Image { source: root.source-preview; horizontal-stretch: 1; vertical-stretch: 1; image-fit: contain; }
+                                        }
                                     }
+                                    Rectangle {
+                                        horizontal-stretch: 1; height: 180px; border-radius: 9px;
+                                        background: #00000028; border-width: 1px; border-color: Theme.text.with-alpha(0.10);
+                                        VerticalLayout {
+                                            padding: 7px; spacing: 5px;
+                                            Text { text: "HASIL"; color: Theme.text-faint; font-size: 9px; font-weight: 800; }
+                                            Image { source: root.result-preview; horizontal-stretch: 1; vertical-stretch: 1; image-fit: contain; }
+                                        }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    spacing: 6px; alignment: center;
+                                    Chip { label: "‹"; clicked => { root.preview-prev(); } }
+                                    Chip { label: "›"; clicked => { root.preview-next(); } }
+                                    Chip { label: "−"; clicked => { root.preview-zoom-out(); } }
+                                    Text { text: root.preview-zoom-text; color: Theme.text-faint; font-size: 9px; vertical-alignment: center; }
+                                    Chip { label: "+"; clicked => { root.preview-zoom-in(); } }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Text { text: root.preview-status; color: #e8a35b; font-size: 9px; vertical-alignment: center; }
+                                }
+                            }
+                        }
+
+                        // Progress, estimasi, dan kontrol antrean.
+                        Rectangle {
+                            border-radius: 12px; background: #ffffff06;
+                            border-width: 1px; border-color: Theme.text.with-alpha(0.10);
+                            VerticalLayout {
+                                padding: 12px; spacing: 8px;
+                                HorizontalLayout {
+                                    Text { text: "Antrean konversi"; color: Theme.text; font-size: 12px; font-weight: 800; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Text { text: root.progress-text; color: Theme.accent; font-size: 10px; vertical-alignment: center; }
+                                }
+                                Rectangle {
+                                    height: 7px; border-radius: 4px; background: Theme.track;
+                                    Rectangle {
+                                        width: parent.width * clamp(root.progress-value, 0, 100) / 100;
+                                        height: parent.height; border-radius: 4px; background: Theme.accent;
+                                        animate width { duration: 180ms; easing: ease-out; }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    Text { text: root.eta-text; color: Theme.text-faint; font-size: 9px; vertical-alignment: center; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Text { text: root.status; color: Theme.text-dim; font-size: 9px; vertical-alignment: center; overflow: elide; }
+                                }
+                                Text { text: root.queue-text; color: Theme.text-faint; font-size: 9px; wrap: word-wrap; }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    Chip { label: "Jeda"; padding-x: 9px; clicked => { root.pause(); } }
+                                    Chip { label: "Lanjut"; padding-x: 9px; clicked => { root.resume(); } }
+                                    Chip { label: "Batalkan"; padding-x: 9px; clicked => { root.cancel(); } }
+                                    Chip { label: "Bersihkan selesai"; padding-x: 9px; clicked => { root.remove-finished(); } }
+                                    Chip { label: "Coba ulang gagal"; padding-x: 9px; clicked => { root.retry-failed(); } }
+                                    Chip { label: "Kosongkan"; padding-x: 9px; clicked => { root.clear-queue(); } }
+                                }
+                            }
+                        }
+
+                        // Riwayat konversi.
+                        Rectangle {
+                            border-radius: 12px; background: #ffffff06;
+                            border-width: 1px; border-color: Theme.text.with-alpha(0.10);
+                            VerticalLayout {
+                                padding: 12px; spacing: 8px;
+                                HorizontalLayout {
+                                    Text { text: "Riwayat konversi"; color: Theme.text; font-size: 12px; font-weight: 800; }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    Chip { label: "Ekspor CSV"; padding-x: 9px; clicked => { root.export-history(); } }
+                                    Chip { label: "Bersihkan"; padding-x: 9px; clicked => { root.clear-history(); } }
+                                }
+                                if root.history-items.length == 0: Text { text: root.history-text; color: Theme.text-faint; font-size: 10px; }
+                                if root.history-items.length > 0: Flickable {
+                                    height: min(132px, root.history-items.length * 43px);
+                                    content-width: root.width - 68px;
+                                    content-height: max(self.height, root.history-items.length * 43px);
                                     VerticalLayout {
-                                        horizontal-stretch: 1; spacing: 2px;
-                                        Text { text: entry.name; color: Theme.text; font-size: 10px; font-weight: 700; overflow: elide; }
-                                        Text { text: entry.target + " · " + entry.detail; color: Theme.text-faint; font-size: 8px; overflow: elide; }
+                                        width: root.width - 68px; spacing: 4px;
+                                        for entry in root.history-items: Rectangle {
+                                            height: 39px; border-radius: 7px;
+                                            background: Theme.body.with-alpha(0.52);
+                                            HorizontalLayout {
+                                                padding-left: 8px; padding-right: 8px; spacing: 8px;
+                                                Rectangle {
+                                                    width: 7px; height: 7px; border-radius: 4px;
+                                                    background: entry.status == "Berhasil" ? Theme.ok : #e27777;
+                                                }
+                                                VerticalLayout {
+                                                    horizontal-stretch: 1; spacing: 2px;
+                                                    Text { text: entry.name; color: Theme.text; font-size: 10px; font-weight: 700; overflow: elide; }
+                                                    Text { text: entry.target + " · " + entry.detail; color: Theme.text-faint; font-size: 8px; overflow: elide; }
+                                                }
+                                                Text { text: entry.status; color: entry.status == "Berhasil" ? Theme.ok : #e27777; font-size: 9px; }
+                                                Text { text: entry.time-text; color: Theme.text-faint; font-size: 8px; }
+                                            }
+                                        }
                                     }
-                                    Text { text: entry.status; color: entry.status == "Berhasil" ? Theme.ok : #e27777; font-size: 9px; }
-                                    Text { text: entry.time-text; color: Theme.text-faint; font-size: 8px; }
                                 }
                             }
                         }
                     }
                 }
             }
+        }
 
-            if root.items.length > 0: HorizontalLayout {
-                alignment: end; spacing: 8px;
-                Chip { label: "＋ Tambah file"; padding-x: 12px; clicked => { root.add-files(); } }
-                if root.convertible-count > 0: Chip {
-                    label: "Konversi \\{root.convertible-count} file"; padding-x: 16px; selected: true;
-                    clicked => { root.run(root.file-path, "auto", "\\{Math.round(root.quality)}", "\\{root.dpi}", root.overrides-text); }
+        // Footer tetap di luar Flickable: tombol utama selalu terlihat seperti Tauri.
+        Rectangle {
+            height: 58px;
+            background: Theme.body;
+            border-width: 0px;
+            Rectangle { y: 0px; height: 1px; background: Theme.text.with-alpha(0.08); }
+            HorizontalLayout {
+                padding-left: 22px; padding-right: 20px;
+                spacing: 8px;
+
+                Text {
+                    text: "Esc tutup · Ctrl + Alt + Shift + C buka/tutup";
+                    color: Theme.text-faint; font-size: 9px; vertical-alignment: center;
+                    horizontal-stretch: 1; overflow: elide;
                 }
-                if root.convertible-count == 0: Text {
+
+                if root.items.length > 0: Rectangle {
+                    height: 38px; min-width: 118px; border-radius: 11px;
+                    background: #ffffff08; border-width: 1px; border-color: Theme.text.with-alpha(0.14);
+                    Text { text: "＋  Tambah file"; color: Theme.text; font-size: 11px; font-weight: 650; horizontal-alignment: center; vertical-alignment: center; }
+                    TouchArea { enabled: root.phase != "running"; clicked => { root.add-files(); } }
+                }
+
+                if root.items.length > 0 && root.convertible-count > 0: Rectangle {
+                    height: 38px; min-width: 142px; border-radius: 11px;
+                    background: root.phase == "running" ? Theme.accent.with-alpha(0.45) : Theme.accent;
+                    Text {
+                        text: root.phase == "running" ? "Mengonversi…" : "Konversi \{root.convertible-count} file";
+                        color: #ffffff; font-size: 11px; font-weight: 750;
+                        horizontal-alignment: center; vertical-alignment: center;
+                    }
+                    TouchArea {
+                        enabled: root.phase != "running";
+                        clicked => { root.run(root.file-path, "auto", "\{Math.round(root.quality)}", "\{root.dpi}", root.overrides-text); }
+                    }
+                }
+                if root.items.length > 0 && root.convertible-count == 0: Text {
                     text: "Tidak ada format file yang didukung";
                     color: #e8a35b; font-size: 10px; vertical-alignment: center;
                 }
@@ -5446,7 +5568,6 @@ component ConvertPage inherits VerticalLayout {
         }
     }
 }
-
 // Jendela Convert mandiri: memakai ConvertPage dan callback yang sama dengan halaman lama,
 // tetapi berada di window native terpisah seperti implementasi Tauri (840 x 660).
 export component ConvertWindow inherits Window {
@@ -5515,6 +5636,7 @@ export component ConvertWindow inherits Window {
     callback convert-retry-one-failed(string);
     callback convert-cancel-one-file(string);
     callback convert-again();
+    callback convert-drop-file(string);
     callback close-window();
     callback begin-drag();
 
@@ -5562,6 +5684,7 @@ export component ConvertWindow inherits Window {
                     eta-text: root.convert-eta-text;
                     progress-value: root.convert-progress-value;
                     progress-text: root.convert-progress-text;
+                    queue-text: root.convert-queue-text;
                     preview-page-text: root.convert-preview-page-text;
                     preview-status: root.convert-preview-status;
                     preview-zoom-text: root.convert-preview-zoom-text;
@@ -5606,6 +5729,7 @@ export component ConvertWindow inherits Window {
                     cancel-one-file(path) => { root.convert-cancel-one-file(path); }
                     again => { root.convert-again(); }
                     finish => { root.close-window(); }
+                    drop-file(path) => { root.convert-drop-file(path); }
                 }
             }
         }
