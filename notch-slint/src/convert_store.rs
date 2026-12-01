@@ -245,7 +245,7 @@ pub(crate) fn load_convert_document_preview(
     Ok((rgba.into_raw(), width, height, total))
 }
 
-pub(crate) fn request_convert_document_preview(weak: Weak<NotchWindow>, path: String, page: usize, dpi: u32) {
+pub(crate) fn request_convert_document_preview(weak: Weak<ConvertWindow>, path: String, page: usize, dpi: u32) {
     std::thread::spawn(move || {
         let result = load_convert_document_preview(std::path::Path::new(&path), page, dpi);
         let _ = weak.upgrade_in_event_loop(move |window| {
