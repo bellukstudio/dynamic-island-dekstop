@@ -5074,6 +5074,8 @@ component ConvertPage inherits VerticalLayout {
     callback dpi-selected(int);
     callback remove-file(string);
     callback move-queue-file(string, int);
+    callback retry-one-failed(string);
+    callback cancel-one-file(string);
     callback again();
     callback finish();
 
@@ -5193,10 +5195,12 @@ component ConvertPage inherits VerticalLayout {
                                         font-size: 9px; horizontal-alignment: center;
                                     }
                                 }
-                                VerticalLayout {
+                                HorizontalLayout {
                                     spacing: 2px;
-                                    Chip { label: "↑"; selected: false; clicked => { root.move-queue-file(item.path, -1); } }
-                                    Chip { label: "×"; selected: false; clicked => { root.remove-file(item.path); } }
+                                    if item.status == "Gagal": Chip { label: "↻"; clicked => { root.retry-one-failed(item.path); } }
+                                    if item.status == "Menunggu" || item.status == "Diproses": Chip { label: "−"; clicked => { root.cancel-one-file(item.path); } }
+                                    Chip { label: "↑"; clicked => { root.move-queue-file(item.path, -1); } }
+                                    Chip { label: "×"; clicked => { root.remove-file(item.path); } }
                                 }
                                 TouchArea {
                                     x: 0px; y: 0px; width: 310px; height: parent.height;
@@ -5481,6 +5485,8 @@ export component ConvertWindow inherits Window {
     callback convert-dpi-selected(int);
     callback convert-remove-file(string);
     callback convert-move-queue-file(string, int);
+    callback convert-retry-one-failed(string);
+    callback convert-cancel-one-file(string);
     callback convert-again();
     callback close-window();
     callback begin-drag();
@@ -5567,6 +5573,8 @@ export component ConvertWindow inherits Window {
                     dpi-selected(value) => { root.convert-dpi-selected(value); }
                     remove-file(path) => { root.convert-remove-file(path); }
                     move-queue-file(path, direction) => { root.convert-move-queue-file(path, direction); }
+                    retry-one-failed(path) => { root.convert-retry-one-failed(path); }
+                    cancel-one-file(path) => { root.convert-cancel-one-file(path); }
                     again => { root.convert-again(); }
                     finish => { root.close-window(); }
                 }
