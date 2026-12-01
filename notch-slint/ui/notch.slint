@@ -5045,6 +5045,7 @@ component ConvertPage inherits VerticalLayout {
     in property <[string]> target-options: [];
     in property <[ConvertHistoryItem]> history-items: [];
     in property <string> phase: "idle";
+    in property <string> done-title: "Selesai dikonversi";
     in property <string> done-summary: "";
     in property <float> quality: 90;
     in property <int> dpi: 150;
@@ -5095,7 +5096,7 @@ component ConvertPage inherits VerticalLayout {
                 border-width: 1px; border-color: Theme.ok.with-alpha(0.45);
                 Text { text: "✓"; color: Theme.ok; font-size: 42px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
             }
-            Text { text: "Selesai dikonversi"; color: Theme.text; font-size: 23px; font-weight: 800; horizontal-alignment: center; }
+            Text { text: root.done-title; color: Theme.text; font-size: 23px; font-weight: 800; horizontal-alignment: center; }
             Text { text: root.done-summary; color: Theme.text-dim; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; }
             Text { text: "Hasil disimpan di folder output yang dipilih atau di samping file sumber."; color: Theme.text-faint; font-size: 11px; horizontal-alignment: center; }
             HorizontalLayout {
@@ -5472,6 +5473,7 @@ export component ConvertWindow inherits Window {
     in property <[string]> convert-target-options: [];
     in property <[ConvertHistoryItem]> convert-history-items: [];
     in property <string> convert-phase: "idle";
+    in property <string> convert-done-title: "Selesai dikonversi";
     in property <string> convert-done-summary: "";
     in property <float> convert-quality: 90;
     in property <int> convert-dpi: 150;
@@ -5563,6 +5565,7 @@ export component ConvertWindow inherits Window {
                     target-options: root.convert-target-options;
                     history-items: root.convert-history-items;
                     phase: root.convert-phase;
+                    done-title: root.convert-done-title;
                     done-summary: root.convert-done-summary;
                     quality: root.convert-quality;
                     dpi: root.convert-dpi;
