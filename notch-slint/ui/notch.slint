@@ -2758,6 +2758,7 @@ component NudgeEmoji inherits Rectangle {
     in property <string> emoji;
     in property <image> rendered-image;
     in property <bool> rendered-image-available: false;
+    in property <float> ui-scale: 1.0;
     width: 24px;
     height: 24px;
     background: transparent;
@@ -2772,7 +2773,7 @@ component NudgeEmoji inherits Rectangle {
         height: parent.height;
         text: root.emoji;
         color: Theme.text;
-        font-size: 18px;
+        font-size: 18px * root.ui-scale;
         horizontal-alignment: center;
         vertical-alignment: center;
     }
@@ -7398,47 +7399,47 @@ export component NotchWindow inherits Window {
                 // Isi disusun dengan koordinat tetap di dalam pil 385 x 75 px.
                 // Hindari layout anak yang mengukur ulang parent.width ketika teks membungkus.
                 Rectangle {
-                    x: 20px;
-                    y: 20px;
-                    width: 34px;
-                    height: 34px;
-                    border-radius: root.media-playing && root.nudge-visible ? 12px : 17px;
+                    x: 20px * root.ui-scale;
+                    y: 20px * root.ui-scale;
+                    width: 34px * root.ui-scale;
+                    height: 34px * root.ui-scale;
+                    border-radius: (root.media-playing && root.nudge-visible ? 12px : 17px) * root.ui-scale;
                     background: Theme.accent.with-alpha(0.14);
                     border-width: 1px;
                     border-color: Theme.accent.with-alpha(0.62);
                     Rectangle {
-                        x: 8px;
-                        y: 8px;
-                        width: 4px;
-                        height: 4px;
-                        border-radius: 2px;
+                        x: 8px * root.ui-scale;
+                        y: 8px * root.ui-scale;
+                        width: 4px * root.ui-scale;
+                        height: 4px * root.ui-scale;
+                        border-radius: 2px * root.ui-scale;
                         background: Theme.accent.with-alpha(0.7);
                     }
                     Rectangle {
-                        x: 22px;
-                        y: 22px;
-                        width: 4px;
-                        height: 4px;
-                        border-radius: 2px;
+                        x: 22px * root.ui-scale;
+                        y: 22px * root.ui-scale;
+                        width: 4px * root.ui-scale;
+                        height: 4px * root.ui-scale;
+                        border-radius: 2px * root.ui-scale;
                         background: Theme.accent.with-alpha(0.7);
                     }
                     Rectangle {
-                        x: root.media-playing && root.nudge-visible ? 8px : 12px;
-                        y: root.media-playing && root.nudge-visible ? 8px : 12px;
-                        width: root.media-playing && root.nudge-visible ? 8px : 10px;
-                        height: root.media-playing && root.nudge-visible ? 8px : 10px;
-                        border-radius: 5px;
+                        x: (root.media-playing && root.nudge-visible ? 8px : 12px) * root.ui-scale;
+                        y: (root.media-playing && root.nudge-visible ? 8px : 12px) * root.ui-scale;
+                        width: (root.media-playing && root.nudge-visible ? 8px : 10px) * root.ui-scale;
+                        height: (root.media-playing && root.nudge-visible ? 8px : 10px) * root.ui-scale;
+                        border-radius: 5px * root.ui-scale;
                         background: Theme.accent;
                     }
                 }
                 Text {
-                    x: 64px;
-                    y: 8px;
-                    width: max(0px, parent.width - 78px);
-                    height: 35px;
+                    x: 64px * root.ui-scale;
+                    y: 8px * root.ui-scale;
+                    width: max(0px, parent.width - 78px * root.ui-scale);
+                    height: 35px * root.ui-scale;
                     text: root.greeting-message;
                     color: Theme.text;
-                    font-size: 13px;
+                    font-size: 13px * root.ui-scale;
                     font-weight: 700;
                     horizontal-alignment: center;
                     vertical-alignment: center;
@@ -7446,13 +7447,13 @@ export component NotchWindow inherits Window {
                     overflow: elide;
                 }
                 Text {
-                    x: 64px;
-                    y: 43px;
-                    width: max(0px, parent.width - 78px);
-                    height: 24px;
+                    x: 64px * root.ui-scale;
+                    y: 43px * root.ui-scale;
+                    width: max(0px, parent.width - 78px * root.ui-scale);
+                    height: 24px * root.ui-scale;
                     text: root.greeting-detail;
                     color: Theme.text-dim;
-                    font-size: 10px;
+                    font-size: 10px * root.ui-scale;
                     horizontal-alignment: center;
                     vertical-alignment: center;
                     wrap: no-wrap;
@@ -7843,51 +7844,54 @@ export component NotchWindow inherits Window {
                 property <bool> media-change-message: root.message-animation-active && root.message-exiting
                     ? root.message-is-media-change : root.nudge-media-change;
                 if self.nudge-message-visible: NudgeEmoji {
-                    x: parent.compact-message ? 8px : 16px;
-                    y: parent.compact-message ? 8px : 17px;
-                    width: parent.compact-message ? 24px : 34px;
-                    height: parent.compact-message ? 24px : 34px;
+                    x: (parent.compact-message ? 8px : 16px) * root.ui-scale;
+                    y: (parent.compact-message ? 8px : 17px) * root.ui-scale;
+                    width: (parent.compact-message ? 24px : 34px) * root.ui-scale;
+                    height: (parent.compact-message ? 24px : 34px) * root.ui-scale;
+                    ui-scale: root.ui-scale;
                     emoji: parent.media-change-message ? "♫" : (root.message-animation-active && root.message-exiting ? root.message-nudge-emoji : root.nudge-emoji);
                     rendered-image: root.message-animation-active && root.message-exiting ? root.message-nudge-emoji-image : root.nudge-emoji-image;
                     rendered-image-available: !parent.media-change-message && (root.message-animation-active && root.message-exiting ? root.message-nudge-emoji-image-available : root.nudge-emoji-image-available);
                 }
                 if !self.nudge-message-visible: Rectangle {
-                    x: 16px; y: 17px; width: 34px; height: 34px;
-                    border-radius: 17px;
+                    x: 16px * root.ui-scale; y: 17px * root.ui-scale;
+                    width: 34px * root.ui-scale; height: 34px * root.ui-scale;
+                    border-radius: 17px * root.ui-scale;
                     background: Theme.accent.with-alpha(0.14);
                     border-width: 1px;
                     border-color: Theme.accent.with-alpha(0.62);
                     Rectangle {
-                        x: 12px; y: 12px; width: 10px; height: 10px;
-                        border-radius: 5px; background: Theme.accent;
+                        x: 12px * root.ui-scale; y: 12px * root.ui-scale;
+                        width: 10px * root.ui-scale; height: 10px * root.ui-scale;
+                        border-radius: 5px * root.ui-scale; background: Theme.accent;
                     }
                 }
                 Text {
-                    x: parent.compact-message ? 40px : 60px;
-                    y: parent.media-change-message ? 4px : (parent.compact-message ? 5px : 9px);
-                    width: max(0px, parent.width - (parent.compact-message ? 54px : 76px));
-                    height: parent.media-change-message ? 16px : 30px;
+                    x: (parent.compact-message ? 40px : 60px) * root.ui-scale;
+                    y: (parent.media-change-message ? 4px : (parent.compact-message ? 5px : 9px)) * root.ui-scale;
+                    width: max(0px, parent.width - (parent.compact-message ? 54px : 76px) * root.ui-scale);
+                    height: (parent.media-change-message ? 16px : 30px) * root.ui-scale;
                     text: root.message-animation-active && root.message-exiting
                         ? (root.message-is-nudge ? root.message-nudge-text : root.message-reminder-text)
                         : (root.nudge-visible ? root.nudge-message : root.reminder-alert-text);
                     color: Theme.text;
-                    font-size: parent.media-change-message ? 11px : 12px;
+                    font-size: (parent.media-change-message ? 11px : 12px) * root.ui-scale;
                     font-weight: 700;
                     vertical-alignment: center;
                     wrap: parent.compact-message ? no-wrap : word-wrap;
                     overflow: elide;
                 }
                 Text {
-                    x: parent.compact-message ? 40px : 60px;
-                    y: parent.media-change-message ? 21px : 40px;
-                    width: max(0px, parent.width - (parent.compact-message ? 54px : 76px));
-                    height: parent.media-change-message ? 14px : 20px;
+                    x: (parent.compact-message ? 40px : 60px) * root.ui-scale;
+                    y: (parent.media-change-message ? 21px : 40px) * root.ui-scale;
+                    width: max(0px, parent.width - (parent.compact-message ? 54px : 76px) * root.ui-scale);
+                    height: (parent.media-change-message ? 14px : 20px) * root.ui-scale;
                     visible: !parent.compact-message || parent.media-change-message;
                     text: root.message-animation-active && root.message-exiting
                         ? (root.message-is-nudge ? root.message-nudge-detail : root.message-reminder-detail)
                         : (root.nudge-visible ? root.nudge-detail : root.reminder-alert-sub);
                     color: Theme.text-dim;
-                    font-size: parent.media-change-message ? 9px : 10px;
+                    font-size: (parent.media-change-message ? 9px : 10px) * root.ui-scale;
                     vertical-alignment: center;
                     wrap: parent.compact-message ? no-wrap : word-wrap;
                     overflow: elide;
