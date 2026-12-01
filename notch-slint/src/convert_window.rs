@@ -1,6 +1,7 @@
 //! Siklus hidup jendela Convert mandiri, dipanggil dari shortcut global dan halaman launcher.
 
 use crate::*;
+use crate::convert_ui::ConvertHandles;
 
 pub(crate) struct ConvertWindowHandle {
     win: ConvertWindow,
