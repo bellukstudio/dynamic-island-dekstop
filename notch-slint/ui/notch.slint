@@ -5179,18 +5179,26 @@ component ConvertPage inherits VerticalLayout {
                 width: root.width;
                 padding-left: 22px;
                 padding-right: 22px;
-                padding-top: 12px;
-                padding-bottom: 12px;
-                spacing: 13px;
+                padding-top: 2px;
+                padding-bottom: 0px;
+                spacing: 14px;
 
                 // Tampilan kosong seperti dropzone Convert versi Tauri.
                 if root.items.length == 0: Rectangle {
                     vertical-stretch: 1;
                     min-height: 440px;
                     border-radius: 18px;
-                    border-width: 1px;
-                    border-color: root.phase == "running" ? Theme.accent : Theme.text.with-alpha(0.17);
+                    border-width: 0px;
                     background: root.phase == "running" ? Theme.accent.with-alpha(0.06) : #ffffff06;
+                    Path {
+                        x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px;
+                        viewbox-width: 100; viewbox-height: 100;
+                        commands: "M 18 0 H 82 A 18 18 0 0 1 100 18 V 82 A 18 18 0 0 1 82 100 H 18 A 18 18 0 0 1 0 82 V 18 A 18 18 0 0 1 18 0 Z";
+                        fill: transparent;
+                        stroke: root.phase == "running" ? Theme.accent : Theme.text.with-alpha(0.18);
+                        stroke-width: 1.5px;
+                        stroke-dash-array: [6px, 5px];
+                    }
                     VerticalLayout {
                         alignment: center; spacing: 10px;
                         Rectangle {
@@ -5224,7 +5232,7 @@ component ConvertPage inherits VerticalLayout {
                 }
 
                 if root.items.length > 0: VerticalLayout {
-                    spacing: 10px;
+                    spacing: 14px;
 
                     // Daftar file tetap ringkas seperti kartu file pada Tauri; daftar panjang dapat digulir.
                     Flickable {
@@ -5234,7 +5242,7 @@ component ConvertPage inherits VerticalLayout {
 
                         VerticalLayout {
                             width: root.width - 44px;
-                            spacing: 7px;
+                            spacing: 8px;
                             for item[i] in root.items: Rectangle {
                                 height: 66px;
                                 border-radius: 14px; border-width: 1px;
