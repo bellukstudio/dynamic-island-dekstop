@@ -1208,7 +1208,7 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
 }
 
     ConvertHandles {
-        selected_paths: convert_selected_paths,
+        selected_paths: convert_selected_paths.clone(),
         last_output: convert_last_output,
         running: convert_running,
         preview_page: convert_preview_page,
