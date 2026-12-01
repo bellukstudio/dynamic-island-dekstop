@@ -305,14 +305,15 @@ component MediaPlayer inherits HorizontalLayout {
             if root.has-art: Image { source: root.art; width: 80px; height: 80px; image-fit: cover; }
             if !root.has-art: Path {
                 x: (parent.width - self.width) / 2;
-                width: 32px;
-                height: 32px;
+                y: (parent.height - self.height) / 2;
+                width: 40px;
+                height: 40px;
                 viewbox-width: 24;
                 viewbox-height: 24;
                 commands: Icons.media;
                 fill: transparent;
-                stroke: Theme.text-faint;
-                stroke-width: 1.4px;
+                stroke: Theme.text-dim;
+                stroke-width: 1.5px;
                 stroke-line-cap: round;
                 stroke-line-join: round;
             }
@@ -377,17 +378,23 @@ component MediaPlayer inherits HorizontalLayout {
             Text { text: root.dur-text; color: Theme.text-faint; font-size: 10px; vertical-alignment: center; }
         }
         HorizontalLayout {
-            alignment: center;
-            spacing: 14px;
-            RoundButton { size: 28px; icon-ratio: 0.62; commands: "M 19 20 L 9 12 L 19 4 Z M 5 19 V 5"; clicked => { root.prev(); } }
-            RoundButton {
-                primary: true;
-                size: 34px;
-                icon-ratio: 0.5;
-                commands: root.playing ? "M 6 4 H 10 V 20 H 6 Z M 14 4 H 18 V 20 H 14 Z" : "M 7 4 L 20 12 L 7 20 Z";
-                clicked => { root.toggle(); }
+            // Prev/play/next dipusatkan di kolom; tombol lirik menempel di tepi kanan.
+            // Spacer 28 px di kiri menyeimbangkan lebar tombol lirik supaya grup kontrol tepat di tengah.
+            Rectangle { width: 28px; }
+            Rectangle { horizontal-stretch: 1; }
+            HorizontalLayout {
+                spacing: 14px;
+                RoundButton { size: 28px; icon-ratio: 0.62; commands: "M 19 20 L 9 12 L 19 4 Z M 5 19 V 5"; clicked => { root.prev(); } }
+                RoundButton {
+                    primary: true;
+                    size: 34px;
+                    icon-ratio: 0.5;
+                    commands: root.playing ? "M 6 4 H 10 V 20 H 6 Z M 14 4 H 18 V 20 H 14 Z" : "M 7 4 L 20 12 L 7 20 Z";
+                    clicked => { root.toggle(); }
+                }
+                RoundButton { size: 28px; icon-ratio: 0.62; commands: "M 5 4 L 15 12 L 5 20 Z M 19 5 V 19"; clicked => { root.next(); } }
             }
-            RoundButton { size: 28px; icon-ratio: 0.62; commands: "M 5 4 L 15 12 L 5 20 Z M 19 5 V 19"; clicked => { root.next(); } }
+            Rectangle { horizontal-stretch: 1; }
             // Tombol lirik berupa ikon garis (#m-lyrics), bukan chip bertuliskan "Lirik"
             RoundButton { size: 28px; icon-ratio: 0.6; outline: true; opacity: 0.6; commands: "M 4 6 H 20 M 4 12 H 14 M 4 18 H 17"; clicked => { root.open-lyrics(); } }
         }
