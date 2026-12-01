@@ -5237,6 +5237,7 @@ export component ConvertWindow inherits Window {
     in property <string> convert-output-dir-text: "";
     in property <image> convert-source-preview;
     in property <image> convert-result-preview;
+    in-out property <bool> convert-drag-over: false;
 
     callback convert-run(string, string, string, string, string);
     callback convert-pick();
@@ -5350,6 +5351,43 @@ export component ConvertWindow inherits Window {
                     export-history => { root.convert-history-export(); }
                     clear-history => { root.convert-history-clear(); }
                     pick-output-dir => { root.convert-output-dir-pick(); }
+                }
+            }
+        }
+        // Overlay drag-and-drop berada di atas konten, hanya tampil selama Explorer
+        // mengarahkan satu atau beberapa file ke native Convert window.
+        Rectangle {
+            x: 12px;
+            y: 54px;
+            width: parent.width - 24px;
+            height: parent.height - 66px;
+            visible: root.convert-drag-over;
+            background: Theme.accent.with-alpha(0.10);
+            border-width: 2px;
+            border-color: Theme.accent;
+            border-radius: 12px;
+            VerticalLayout {
+                alignment: center;
+                spacing: 7px;
+                Text {
+                    text: "↓";
+                    color: Theme.accent;
+                    font-size: 42px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: "Lepaskan file di sini";
+                    color: Theme.text;
+                    font-size: 20px;
+                    font-weight: 750;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: "Bisa beberapa file sekaligus · Gambar, PDF, dan Office";
+                    color: Theme.text-dim;
+                    font-size: 12px;
+                    horizontal-alignment: center;
                 }
             }
         }
