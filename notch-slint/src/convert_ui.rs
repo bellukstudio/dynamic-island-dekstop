@@ -445,9 +445,11 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
         let output_dir = output_dir.borrow().clone();
         let quality = raw_quality.to_string().parse::<u8>().unwrap_or(90).clamp(40, 100);
         let dpi = raw_dpi.to_string().parse::<u32>().unwrap_or(150).clamp(36, 400);
+        // selected_paths selalu berisi seluruh batch. file-path hanya penanda item
+        // yang sedang dipreview; memilih baris kedua tidak boleh mengecilkan batch.
         let mut paths = selected_paths.borrow().clone();
-        if paths.first().map(String::as_str) != Some(path.as_str()) {
-            paths = if path.trim().is_empty() { Vec::new() } else { vec![path] };
+        if paths.is_empty() && !path.trim().is_empty() {
+            paths.push(path);
         }
         if paths.is_empty() {
             if let Some(w) = weak.upgrade() {
