@@ -5106,7 +5106,8 @@ component ConvertPage inherits VerticalLayout {
                 Chip { label: "Selesai"; padding-x: 16px; clicked => { root.finish(); } }
             }
         }
-    } else: Flickable {
+    }
+    if root.phase != "done": Flickable {
         vertical-stretch: 1;
         content-width: self.width;
         content-height: max(self.height, content.preferred-height + 20px);
