@@ -5217,7 +5217,7 @@ component ConvertPage inherits VerticalLayout {
                                 x: 19px; y: 19px; width: 32px; height: 32px;
                                 viewbox-width: 24; viewbox-height: 24;
                                 commands: "M 12 16 V 4 M 7 9 L 12 4 L 17 9 M 4 16 V 20 H 20 V 16";
-                                fill: transparent; stroke: Theme.accent; stroke-width: 1.8px;
+                                fill: transparent; stroke: Theme.accent; stroke-width: 1.8px; stroke-line-cap: round; stroke-line-join: round;
                             }
                         }
                         Text { text: root.phase == "running" ? "Konversi sedang berjalan" : "Seret file ke sini"; color: Theme.text; font-size: 18px; font-weight: 650; horizontal-alignment: center; }
@@ -5674,7 +5674,7 @@ export component ConvertWindow inherits Window {
                             x: 9px; y: 9px; width: 22px; height: 22px;
                             viewbox-width: 24; viewbox-height: 24;
                             commands: "M 17 3 L 21 7 L 17 11 M 21 7 H 8 A 4 4 0 0 0 4 11 M 7 21 L 3 17 L 7 13 M 3 17 H 16 A 4 4 0 0 0 20 13";
-                            fill: transparent; stroke: #ffffff; stroke-width: 2px;
+                            fill: transparent; stroke: #ffffff; stroke-width: 2px; stroke-line-cap: round; stroke-line-join: round;
                         }
                     }
                     VerticalLayout {
