@@ -10,6 +10,118 @@ pub(crate) struct ConvertHandles {
     pub preview_page: Rc<Cell<usize>>,
     pub preview_path: Rc<RefCell<String>>,
     pub preview_dpi: Rc<Cell<u32>>,
+    _model_sync: Timer,
+}
+
+fn convert_size_label(bytes: u64) -> String {
+    if bytes < 1024 { return format!("{bytes} B"); }
+    let units = ["KB", "MB", "GB"];
+    let mut value = bytes as f64 / 1024.0;
+    let mut index = 0usize;
+    while value >= 1024.0 && index < units.len() - 1 {
+        value /= 1024.0;
+        index += 1;
+    }
+    format!("{value:.1} {}", units[index])
+}
+
+fn convert_string_model(values: Vec<String>) -> ModelRc<SharedString> {
+    ModelRc::from(Rc::new(VecModel::from(
+        values.into_iter().map(SharedString::from).collect::<Vec<_>>()
+    )))
+}
+
+fn build_convert_file_items(
+    paths: &[String],
+    statuses: &[(String, String)],
+    selected_path: &str,
+    selected_targets: &std::collections::HashMap<String, String>,
+) -> (Vec<ConvertFileItem>, Vec<String>, bool, bool) {
+    let mut items = Vec::new();
+    let mut union = Vec::new();
+    let mut needs_quality = false;
+    let mut has_pdf = false;
+    let order = ["png", "jpg", "webp", "bmp", "gif", "pdf"];
+
+    for raw in paths {
+        let source = std::path::Path::new(raw);
+        let ext = source.extension().and_then(|value| value.to_str()).unwrap_or("file").to_ascii_lowercase();
+        let kind = if ext == "pdf" {
+            "pdf"
+        } else if ["docx", "xlsx", "pptx", "doc", "xls", "ppt", "odt", "ods", "odp", "rtf"].contains(&ext.as_str()) {
+            "office"
+        } else if ["jpg", "jpeg", "png", "webp", "bmp", "gif"].contains(&ext.as_str()) {
+            "image"
+        } else {
+            "file"
+        };
+        let available = convert::available_targets(source);
+        has_pdf |= ext == "pdf";
+        for target in order {
+            if available.iter().any(|candidate| *candidate == target) && !union.iter().any(|known| known == target) {
+                union.push(target.to_string());
+            }
+        }
+
+        let default = convert::default_target(source).unwrap_or("");
+        let target = selected_targets.get(raw).map(String::as_str).unwrap_or(default).to_ascii_lowercase();
+        if kind != "office" && (target == "jpg" || target == "pdf") && !available.is_empty() {
+            needs_quality = true;
+        }
+        let status = statuses.iter().find(|(known, _)| known == raw)
+            .map(|(_, status)| status.clone())
+            .unwrap_or_else(|| if available.is_empty() { "Tak didukung".to_string() } else { "Siap".to_string() });
+        let detail = match kind {
+            "pdf" => "Setiap halaman menjadi gambar",
+            "office" => "Dokumen Office → PDF",
+            "image" => "Gambar",
+            _ => "Format tidak didukung",
+        };
+        let size = std::fs::metadata(source).map(|metadata| convert_size_label(metadata.len())).unwrap_or_else(|_| "Ukuran tidak tersedia".to_string());
+        let targets = available.iter().map(|value| value.to_ascii_uppercase().into()).collect::<Vec<SharedString>>();
+        items.push(ConvertFileItem {
+            path: raw.clone().into(),
+            name: source.file_name().map(|value| value.to_string_lossy().into_owned()).unwrap_or_else(|| raw.clone()).into(),
+            extension: ext.to_ascii_uppercase().into(),
+            size_text: size.into(),
+            kind: kind.into(),
+            target: target.to_ascii_uppercase().into(),
+            targets: ModelRc::from(Rc::new(VecModel::from(targets))),
+            status: status.into(),
+            detail: if available.is_empty() { "Format atau mesin konversi tidak tersedia".into() } else { detail.into() },
+            selected: raw.eq_ignore_ascii_case(selected_path),
+            convertible: !available.is_empty(),
+        });
+    }
+    (items, union.into_iter().map(|value| value.to_ascii_uppercase()).collect(), needs_quality, has_pdf)
+}
+
+fn build_convert_history_items() -> Vec<ConvertHistoryItem> {
+    let Some(entries) = load_convert_history().as_array().cloned() else { return Vec::new(); };
+    entries.iter().rev().take(12).map(|entry| {
+        let name = entry.get("name").and_then(serde_json::Value::as_str).unwrap_or("File").to_string();
+        let target = entry.get("target").and_then(serde_json::Value::as_str).unwrap_or("—").to_string();
+        let raw_status = entry.get("status").and_then(serde_json::Value::as_str).unwrap_or("GAGAL");
+        let status = if raw_status.eq_ignore_ascii_case("OK") { "Berhasil" } else { "Gagal" }.to_string();
+        let detail = entry.get("detail").and_then(serde_json::Value::as_str).unwrap_or("").trim().trim_start_matches('·').trim().to_string();
+        let time_text = entry.get("timestamp").and_then(serde_json::Value::as_u64).map(|timestamp| {
+            let days = (timestamp / 86_400) as i64;
+            let (_, month, day) = platform::civil_from_days(days);
+            format!("{day:02}/{month:02}")
+        }).unwrap_or_default();
+        ConvertHistoryItem { name: name.into(), target: target.into(), status: status.into(), detail: detail.into(), time_text: time_text.into() }
+    }).collect()
+}
+
+fn build_convert_overrides(
+    paths: &[String],
+    targets: &std::collections::HashMap<String, String>,
+) -> String {
+    paths.iter().filter_map(|raw| {
+        let target = targets.get(raw)?;
+        let name = std::path::Path::new(raw).file_name().map(|value| value.to_string_lossy().into_owned()).unwrap_or_else(|| raw.clone());
+        Some(format!("{name}={target}"))
+    }).collect::<Vec<_>>().join(";")
 }
 
 pub(crate) fn setup(win: &ConvertWindow) -> ConvertHandles {
@@ -26,13 +138,31 @@ let convert_failed_files = std::sync::Arc::new(std::sync::Mutex::new(Vec::<Strin
 let convert_file_statuses = std::sync::Arc::new(std::sync::Mutex::new(Vec::<(String, String)>::new()));
 let convert_active_file = std::sync::Arc::new(std::sync::Mutex::new(None::<String>));
 let convert_cancel_active_file = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+let convert_selected_targets = Rc::new(RefCell::new(std::collections::HashMap::<String, String>::new()));
+let convert_file_model = Rc::new(VecModel::<ConvertFileItem>::default());
+let convert_history_model = Rc::new(VecModel::<ConvertHistoryItem>::default());
+win.set_convert_items(ModelRc::from(convert_file_model.clone()));
+win.set_convert_history_items(ModelRc::from(convert_history_model.clone()));
+win.set_convert_phase("idle".into());
+win.set_convert_quality(90.0);
+win.set_convert_dpi(150);
 let (restored_queue, restored_statuses) = load_convert_queue_state();
 *convert_queue.lock().unwrap_or_else(|error| error.into_inner()) = restored_queue;
 *convert_file_statuses.lock().unwrap_or_else(|error| error.into_inner()) = restored_statuses;
 let initial_output_dir = load_convert_output_dir();
 let convert_output_dir = Rc::new(RefCell::new(initial_output_dir.clone()));
 win.set_convert_output_dir_text(initial_output_dir.into());
-win.set_convert_overrides_text(load_convert_overrides().into());
+let initial_overrides = load_convert_overrides();
+win.set_convert_overrides_text(initial_overrides.clone().into());
+{
+    let mut selected_targets = convert_selected_targets.borrow_mut();
+    let restored = convert_queue.lock().unwrap_or_else(|error| error.into_inner()).iter().cloned().collect::<Vec<_>>();
+    for raw in restored {
+        if let Some(target) = convert_target_override(std::path::Path::new(&raw), &initial_overrides) {
+            selected_targets.insert(raw, target);
+        }
+    }
+}
 {
     let queue_text = format_convert_file_statuses(&convert_file_statuses.lock().unwrap_or_else(|error| error.into_inner()));
     win.set_convert_queue_text(queue_text.into());
@@ -848,5 +978,42 @@ win.set_convert_overrides_text(load_convert_overrides().into());
         preview_page: convert_preview_page,
         preview_path: convert_preview_path,
         preview_dpi: convert_preview_dpi,
+        _model_sync: {
+            let weak = win.as_weak();
+            let selected = convert_selected_paths.clone();
+            let statuses = convert_file_statuses.clone();
+            let targets = convert_selected_targets.clone();
+            let file_model = convert_file_model.clone();
+            let history_model = convert_history_model.clone();
+            let last_files = Rc::new(RefCell::new(String::new()));
+            let last_history = Rc::new(RefCell::new(String::new()));
+            let timer = Timer::default();
+            let file_signature = last_files.clone();
+            let history_signature = last_history.clone();
+            timer.start(TimerMode::Repeated, Duration::from_millis(280), move || {
+                let Some(window) = weak.upgrade() else { return; };
+                let paths = selected.borrow().clone();
+                let status_snapshot = statuses.lock().unwrap_or_else(|error| error.into_inner()).clone();
+                let target_snapshot = targets.borrow().clone();
+                let selected_path = window.get_convert_selected_path().to_string();
+                let mut signature = format!("{paths:?}|{status_snapshot:?}|{target_snapshot:?}|{selected_path}");
+                if signature != *file_signature.borrow() {
+                    let (items, options, quality_visible, dpi_visible) =
+                        build_convert_file_items(&paths, &status_snapshot, &selected_path, &target_snapshot);
+                    file_model.set_vec(items);
+                    window.set_convert_target_options(convert_string_model(options));
+                    window.set_convert_quality_visible(quality_visible);
+                    window.set_convert_dpi_visible(dpi_visible);
+                    *file_signature.borrow_mut() = std::mem::take(&mut signature);
+                }
+                let history = load_convert_history();
+                let history_raw = history.to_string();
+                if history_raw != *history_signature.borrow() {
+                    history_model.set_vec(build_convert_history_items());
+                    *history_signature.borrow_mut() = history_raw;
+                }
+            });
+            timer
+        },
     }
 }
