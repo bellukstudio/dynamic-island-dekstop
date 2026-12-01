@@ -5041,6 +5041,7 @@ component ConvertPage inherits VerticalLayout {
     in property <image> source-preview;
     in property <image> result-preview;
     in property <[ConvertFileItem]> items: [];
+    in property <int> convertible-count: 0;
     in property <[string]> target-options: [];
     in property <[ConvertHistoryItem]> history-items: [];
     in property <string> phase: "idle";
@@ -5451,6 +5452,7 @@ export component ConvertWindow inherits Window {
     in property <image> convert-source-preview;
     in property <image> convert-result-preview;
     in property <[ConvertFileItem]> convert-items: [];
+    in property <int> convert-convertible-count: 0;
     in property <[string]> convert-target-options: [];
     in property <[ConvertHistoryItem]> convert-history-items: [];
     in property <string> convert-phase: "idle";
@@ -5541,6 +5543,7 @@ export component ConvertWindow inherits Window {
                     source-preview: root.convert-source-preview;
                     result-preview: root.convert-result-preview;
                     items: root.convert-items;
+                    convertible-count: root.convert-convertible-count;
                     target-options: root.convert-target-options;
                     history-items: root.convert-history-items;
                     phase: root.convert-phase;
