@@ -113,6 +113,25 @@ fn build_convert_history_items() -> Vec<ConvertHistoryItem> {
     }).collect()
 }
 
+fn win_set_convert_selected_preview(
+    weak: Weak<ConvertWindow>,
+    _selected: &Rc<RefCell<Vec<String>>>,
+    preview_page: &Rc<Cell<usize>>,
+    preview_path: &Rc<RefCell<String>>,
+    preview_dpi: &Rc<Cell<u32>>,
+    path: &str,
+) {
+    let Some(window) = weak.upgrade() else { return; };
+    window.set_convert_selected_path(path.to_string().into());
+    preview_page.set(0);
+    *preview_path.borrow_mut() = path.to_string();
+    window.set_convert_preview_page_text("Memuat preview…".into());
+    window.set_convert_preview_total(1);
+    window.set_convert_preview_status("".into());
+    request_convert_document_preview(weak.clone(), path.to_string(), 0, preview_dpi.get());
+    window.set_convert_result_preview(Image::default());
+}
+
 fn build_convert_overrides(
     paths: &[String],
     targets: &std::collections::HashMap<String, String>,
