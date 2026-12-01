@@ -769,7 +769,21 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
             let succeeded = final_statuses.iter().filter(|(_, status)| status == "Berhasil").count();
             let failed = final_statuses.iter().filter(|(_, status)| status == "Gagal").count();
             let skipped = final_statuses.iter().filter(|(_, status)| status == "Dibatalkan" || status == "Dihapus").count();
-            let done_summary = format!("{succeeded} file berhasil · {failed} gagal · {skipped} dibatalkan");
+            let pending = final_statuses.iter().filter(|(_, status)| status == "Menunggu").count();
+            let done_summary = if pending > 0 {
+                format!("{succeeded} berhasil · {failed} gagal · {skipped} dibatalkan · {pending} belum diproses")
+            } else {
+                format!("{succeeded} berhasil · {failed} gagal · {skipped} dibatalkan")
+            };
+            let done_title = if cancelled {
+                "Konversi dibatalkan"
+            } else if succeeded > 0 && failed == 0 && skipped == 0 && pending == 0 {
+                "Konversi berhasil"
+            } else if succeeded == 0 && failed > 0 {
+                "Konversi gagal"
+            } else {
+                "Proses konversi selesai"
+            };
             running_worker.store(false, std::sync::atomic::Ordering::Release);
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(w) = weak.upgrade() {
@@ -777,6 +791,7 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
                     let status_text = format_convert_file_statuses(&file_statuses.lock().unwrap_or_else(|error| error.into_inner()));
                     w.set_convert_queue_text(status_text.into());
                     w.set_convert_eta_text("Selesai".into());
+                    w.set_convert_done_title(done_title.into());
                     w.set_convert_done_summary(done_summary.into());
                     w.set_convert_phase("done".into());
                     if !cancelled && !queue_cleared { w.set_convert_progress_value(100.0); }
