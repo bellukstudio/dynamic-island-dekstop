@@ -391,9 +391,10 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
         statuses.lock().unwrap_or_else(|error| error.into_inner()).retain(|(item, _)| item != &path);
         targets.borrow_mut().remove(&path);
         save_convert_queue_state(&queue.lock().unwrap_or_else(|error| error.into_inner()), &statuses.lock().unwrap_or_else(|error| error.into_inner()));
-        let overrides = build_convert_overrides(&paths, &targets.borrow());
-        save_convert_overrides(&overrides);
         if let Some(w) = weak.upgrade() {
+            let previous = w.get_convert_overrides_text().to_string();
+            let overrides = build_convert_overrides(&paths, &targets.borrow(), &previous);
+            save_convert_overrides(&overrides);
             w.set_convert_overrides_text(overrides.into());
             if let Some(first) = paths.first() {
                 w.set_convert_selected_path(first.clone().into());
