@@ -364,13 +364,25 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
 }
 {
     let weak = win.as_weak();
+    let selected = convert_selected_paths.clone();
+    let queue = convert_queue.clone();
+    let statuses = convert_file_statuses.clone();
+    let targets = convert_selected_targets.clone();
     win.on_convert_again(move || {
+        selected.borrow_mut().clear();
+        queue.lock().unwrap_or_else(|error| error.into_inner()).clear();
+        statuses.lock().unwrap_or_else(|error| error.into_inner()).clear();
+        targets.borrow_mut().clear();
+        save_convert_queue_state(&queue.lock().unwrap_or_else(|error| error.into_inner()), &statuses.lock().unwrap_or_else(|error| error.into_inner()));
         if let Some(w) = weak.upgrade() {
             w.set_convert_phase("idle".into());
+            w.set_convert_selected_path("".into());
             w.set_convert_progress_value(0.0);
             w.set_convert_progress_text("".into());
             w.set_convert_eta_text("".into());
-            w.set_convert_status("Atur format lalu mulai konversi kembali".into());
+            w.set_convert_source_preview(Image::default());
+            w.set_convert_result_preview(Image::default());
+            w.set_convert_status("Seret atau pilih file untuk memulai konversi baru".into());
         }
     });
 }
@@ -819,6 +831,7 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
         }
         *selected_paths.borrow_mut() = paths.clone();
         if let Some(w) = weak.upgrade() {
+            w.set_convert_phase("idle".into());
             w.set_convert_selected_path(paths[0].clone().into());
             w.set_convert_files_text(format_convert_selection(&paths).into());
             w.set_convert_status(format!("{} file gagal dimuat ulang. Tekan Konversi untuk mencoba kembali", paths.len()).into());
@@ -903,6 +916,7 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
         }
         *selected_paths.borrow_mut() = matches.clone();
         if let Some(w) = weak.upgrade() {
+            w.set_convert_phase("idle".into());
             w.set_convert_selected_path(matches[0].clone().into());
             w.set_convert_files_text(format_convert_selection(&matches).into());
             w.set_convert_status(format!("{} file cocok dimuat untuk retry. Tekan Konversi", matches.len()).into());
@@ -912,10 +926,20 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
 {
     let queue = convert_queue.clone();
     let statuses = convert_file_statuses.clone();
+    let selected = convert_selected_paths.clone();
     let weak = win.as_weak();
     win.on_convert_move_queue_file(move |raw_name, direction| {
         let changed = move_convert_queue_item(&mut queue.lock().unwrap_or_else(|error| error.into_inner()), raw_name.as_str(), direction);
         sync_convert_status_order(&queue.lock().unwrap_or_else(|error| error.into_inner()), &mut statuses.lock().unwrap_or_else(|error| error.into_inner()));
+        let order = queue.lock().unwrap_or_else(|error| error.into_inner()).iter().cloned().collect::<Vec<_>>();
+        if changed {
+            let mut paths = selected.borrow_mut();
+            let mut ordered = order;
+            for path in paths.iter() {
+                if !ordered.contains(path) { ordered.push(path.clone()); }
+            }
+            *paths = ordered;
+        }
         save_convert_queue_state(&queue.lock().unwrap_or_else(|error| error.into_inner()), &statuses.lock().unwrap_or_else(|error| error.into_inner()));
         if let Some(w) = weak.upgrade() {
             w.set_convert_queue_text(format_convert_file_statuses(&statuses.lock().unwrap_or_else(|error| error.into_inner())).into());
@@ -936,45 +960,6 @@ win.set_convert_overrides_text(initial_overrides.clone().into());
         if let Some(w) = weak.upgrade() {
             w.set_convert_queue_text(format_convert_file_statuses(&statuses.lock().unwrap_or_else(|error| error.into_inner())).into());
             w.set_convert_status(format!("{removed} file selesai/dibatalkan dibersihkan dari daftar").into());
-        }
-    });
-}
-{
-    let queue = convert_queue.clone();
-    let statuses = convert_file_statuses.clone();
-    let running = convert_running.clone();
-    let weak = win.as_weak();
-    win.on_convert_remove_queue_file(move |raw_name| {
-        let query = raw_name.to_string().trim().to_ascii_lowercase();
-        if query.is_empty() {
-            if let Some(w) = weak.upgrade() { w.set_convert_status("Masukkan nama file atau path yang ingin dihapus".into()); }
-            return;
-        }
-        let (removed, remaining) = {
-            let mut pending = queue.lock().unwrap_or_else(|error| error.into_inner());
-            let before = pending.len();
-            let removed_paths = pending.iter().filter(|item| {
-                let path = std::path::Path::new(item.as_str());
-                let name = path.file_name().map(|v| v.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-                name.contains(&query) || item.to_ascii_lowercase().contains(&query)
-            }).cloned().collect::<Vec<_>>();
-            pending.retain(|item| !removed_paths.contains(item));
-            for removed_path in &removed_paths {
-                if let Some(item) = statuses.lock().unwrap_or_else(|error| error.into_inner()).iter_mut().find(|(item_path, _)| item_path == removed_path) {
-                    item.1 = "Dihapus".to_string();
-                }
-            }
-            (before - pending.len(), pending.len())
-        };
-        save_convert_queue_state(&queue.lock().unwrap_or_else(|error| error.into_inner()), &statuses.lock().unwrap_or_else(|error| error.into_inner()));
-        if let Some(w) = weak.upgrade() {
-            let queue_text = format_convert_file_statuses(&statuses.lock().unwrap_or_else(|error| error.into_inner()));
-            w.set_convert_queue_text(queue_text.into());
-            w.set_convert_status(if removed > 0 {
-                format!("{removed} file dihapus dari antrean")
-            } else {
-                "Tidak ada file antrean yang cocok".to_string()
-            }.into());
         }
     });
 }
