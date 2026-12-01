@@ -496,7 +496,7 @@ component ClockPage inherits HorizontalLayout {
     padding-left: 26px;
     padding-right: 34px;
     spacing: 16px;
-    alignment: stretch;
+    alignment: start;
     HorizontalLayout {
         spacing: 6px;
         alignment: start;
@@ -5202,10 +5202,10 @@ component ConvertPage inherits VerticalLayout {
                                     Chip { label: "↑"; clicked => { root.move-queue-file(item.path, -1); } }
                                     Chip { label: "×"; clicked => { root.remove-file(item.path); } }
                                 }
-                                TouchArea {
-                                    x: 0px; y: 0px; width: 310px; height: parent.height;
-                                    clicked => { root.select-file(item.path); }
-                                }
+                            }
+                            TouchArea {
+                                x: 0px; y: 0px; width: 310px; height: parent.height;
+                                clicked => { root.select-file(item.path); }
                             }
                         }
                     }
