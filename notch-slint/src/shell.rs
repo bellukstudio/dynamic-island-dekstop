@@ -117,10 +117,14 @@ impl Shell {
                 2 => 68.0, // Reminder
                 _ => if dock == Dock::Top { 24.0 } else { 34.0 },
             };
-            let body_h = if vertical_reveal || (closing_inline && win.get_message_collapsing()) {
+            // Keep the native clip/hit-test envelope at the original card height throughout
+            // the second close phase. Slint animates the visible height over 260 ms; shrinking
+            // SetWindowRgn at the start of that phase clips the card halfway through the motion.
+            let body_h = if vertical_reveal {
                     orb_height
-                } else if closing_inline { retained_body_h }
-                else if device_notice { 74.0 }
+                } else if closing_inline {
+                    retained_body_h
+                } else if device_notice { 74.0 }
                 else if hud { 52.0 }
                 else if greeting { if greeting_exit { 93.0 } else { 75.0 } }
                 else if adhan || meeting_notice { 34.0 }
@@ -181,9 +185,12 @@ impl Shell {
                 } else {
                     win.get_nudge_visible() && win.get_media_playing()
                 };
+                // Width has completed its collapse when the second phase starts, but the
+                // bubble height still animates for 260 ms. Keep the native envelope tall until
+                // message-animation-active is cleared, otherwise SetWindowRgn clips the fade.
                 let small_bubble = vertical_reveal || collapsing_bubble;
                 let bubble_w = ((if small_bubble { 36.0 } else if hud_bubble || compact_bubble { 184.0 } else { 224.0 }) * dpi).round() as i32;
-                let bubble_h = ((if vertical_reveal || collapsing_bubble { 36.0 }
+                let bubble_h = ((if vertical_reveal { 36.0 }
                     else if hud_bubble { 68.0 }
                     else if compact_bubble { 86.0 }
                     else { 132.0 }) * dpi).round() as i32;
@@ -277,7 +284,9 @@ impl Shell {
         // COLLAPSED/EXPANDED dalam piksel logis; jendela diukur dalam piksel fisik
         let sf = win.window().scale_factor();
         let side = pos.is_some_and(|(x, _)| x == layout::LEFT_TX || x == layout::RIGHT_TX);
-        let retained_message_kind = if size == COLLAPSED
+        // Greeting inline sometimes keeps GREETING_INLINE as the native window size while it closes.
+        // Retain the same message snapshot for both collapsed and greeting-sized windows.
+        let retained_message_kind = if matches!(size, COLLAPSED | GREETING_INLINE)
             && win.get_message_animation_active() && win.get_message_exiting()
         {
             win.get_message_native_kind()
