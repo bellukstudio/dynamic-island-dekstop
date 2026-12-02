@@ -2312,6 +2312,16 @@ fn main() -> Result<(), slint::PlatformError> {
                 // 40 ms = beberapa frame agar frame tanpa notch sempat tergambar dan sampai ke layar; lalu tunggu
                 // komposisi DWM berikutnya (seperti shrink_window_synced) dan besarkan jendela tepat setelahnya.
                 pending.start(TimerMode::SingleShot, Duration::from_millis(40), move || {
+                    // Adzan bisa mulai ketika jeda resize sedang berjalan. Batalkan resize
+                    // dan lepaskan geometry hold agar overlay tetap tampil tanpa flicker.
+                    if let Some(w) = weak.upgrade() {
+                        if w.get_adhan_active() {
+                            w.set_geometry_hold(false);
+                            return;
+                        }
+                    } else {
+                        return;
+                    }
                     platform::wait_vsync();
                     finish_expand(&weak, &shell, &*sync);
                 });
