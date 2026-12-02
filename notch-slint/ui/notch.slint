@@ -5168,16 +5168,24 @@ component ConvertPage inherits VerticalLayout {
     }
 
     if root.phase != "done": VerticalLayout {
+        // Conditional layout must explicitly occupy the entire ConvertPage.
+        // Without this, Slint resolves its intrinsic width from children (about 277 px).
+        width: parent.width;
+        height: parent.height;
+        horizontal-stretch: 1;
+        vertical-stretch: 1;
         spacing: 0px;
 
         Flickable {
+            width: parent.width;
+            height: parent.height - 70px;
             horizontal-stretch: 1;
             vertical-stretch: 1;
-            content-width: root.width;
+            content-width: self.width;
             content-height: max(self.height, content.preferred-height + 16px);
 
             content := VerticalLayout {
-                width: root.width;
+                width: parent.width;
                 padding-left: 22px;
                 padding-right: 22px;
                 padding-top: 2px;
@@ -5527,6 +5535,7 @@ component ConvertPage inherits VerticalLayout {
 
         // Footer tetap di luar Flickable: tombol utama selalu terlihat seperti Tauri.
         Rectangle {
+            width: parent.width;
             height: 70px;
             background: Theme.body;
             border-width: 0px;
@@ -5665,9 +5674,11 @@ export component ConvertWindow inherits Window {
             Rectangle {
                 height: 72px; background: Theme.body;
                 HorizontalLayout {
+                    x: 0px; y: 0px;
+                    width: parent.width; height: parent.height;
                     padding-left: 22px; padding-right: 20px;
                     padding-top: 18px; padding-bottom: 14px;
-                    spacing: 13px; alignment: center;
+                    spacing: 13px; alignment: start;
                     Rectangle {
                         width: 40px; height: 40px; border-radius: 13px;
                         background: Theme.accent;
