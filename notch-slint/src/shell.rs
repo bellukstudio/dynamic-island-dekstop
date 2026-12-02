@@ -549,10 +549,15 @@ pub(crate) fn window_needs_resize(w: &NotchWindow, size: (u32, u32)) -> bool {
 /// Bagian akhir `expand()`: besarkan jendela, buka hub, dan tampilkan notch lagi (memudar masuk).
 pub(crate) fn finish_expand(weak: &slint::Weak<NotchWindow>, shell: &Rc<Shell>, sync: &dyn Fn()) {
     let Some(w) = weak.upgrade() else { return };
-    w.set_geometry_hold(false);
     let size = expanded_size(&w);
+
+    // Siapkan ukuran dan posisi native saat Notch masih tersembunyi. Ubah state expanded
+    // setelah geometry siap, lalu lepaskan hold paling akhir agar frame pertama sudah memakai
+    // ukuran target dan animasi Slint dimulai dari geometri collapsed yang benar.
     shell.place(&w, size);
     w.set_expanded(true);
     sync();
+    w.set_geometry_hold(false);
+
     settle_expanded_geometry(weak.clone(), shell.clone(), 8);
 }
