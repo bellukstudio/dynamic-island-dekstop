@@ -7324,13 +7324,20 @@ export component NotchWindow inherits Window {
             && self.width <= (root.dock == 2 ? 80px : 40px) * root.ui-scale + 1px
             && self.height <= (root.dock == 2 ? 44px : 80px) * root.ui-scale + 1px;
         background: self.half ? transparent : Theme.body;
+        // Saat beralih ke siluet setengah lingkaran, transisikan permukaan agar tidak meloncat.
+        animate background { duration: 120ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
         // Sisi yang menempel ke tepi layar dibiarkan rata; selain itu membulat.
         border-top-left-radius: root.dragging ? 29px : ((root.dock == 0 || root.dock == 3) ? 0px : self.r);
         border-top-right-radius: root.dragging ? 29px : ((root.dock == 0 || root.dock == 4) ? 0px : self.r);
         border-bottom-left-radius: root.dragging ? 29px : ((root.dock == 2 || root.dock == 3) ? 0px : self.r);
         border-bottom-right-radius: root.dragging ? 29px : ((root.dock == 2 || root.dock == 4) ? 0px : self.r);
-        // Samakan ritme badan Notch dengan transisi 300 ms pada Tauri.
-        animate r { duration: 300ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
+        // Animasi empat sudut secara langsung. Dengan begitu radius kembali ke nilai
+        // collapsed yang tepat, bukan hanya mengandalkan properti perantara "r".
+        animate border-top-left-radius, border-top-right-radius,
+                border-bottom-left-radius, border-bottom-right-radius {
+            duration: 300ms;
+            easing: cubic-bezier(0.42, 0, 0.58, 1);
+        }
         // Clipping parent dimatikan agar siluet notch dan bahu telinga bisa menyatu di luar badan.
         // Top/Bottom ears are children of the pill: their coordinates are body-relative, not window-relative.
         // The 0.5 px (top) / 1 px (bottom) overlap hides antialias seams at the body join.
@@ -7366,7 +7373,10 @@ export component NotchWindow inherits Window {
 
         // Badan setengah lingkaran menghadap ke dalam layar: bawah 80x44 (radius 40), kiri/kanan 60x120 (radius 60).
         half-body := Path {
-            visible: pill.half;
+            // Path selalu siap untuk Bottom/Side, lalu fade in hanya saat ukuran collapsed tercapai.
+            visible: root.dock >= 2 && !root.dragging;
+            opacity: pill.half ? 1 : 0;
+            animate opacity { duration: 120ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
             x: 0px;
             y: 0px;
             width: parent.width;
