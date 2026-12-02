@@ -5215,27 +5215,58 @@ component ConvertPage inherits VerticalLayout {
                         background: root.phase == "running" ? Theme.accent : Theme.text.with-alpha(0.18);
                     }
                     VerticalLayout {
-                        alignment: center; spacing: 10px;
+                        width: parent.width;
+                        alignment: center;
+                        spacing: 10px;
+
+                        // Wrapper selebar dropzone memastikan elemen fixed-size benar-benar center
+                        // pada cross-axis VerticalLayout, bukan menempel ke sisi kiri.
                         Rectangle {
-                            width: 70px; height: 70px; border-radius: 22px;
-                            background: Theme.accent.with-alpha(0.20);
-                            border-width: 1px; border-color: Theme.accent.with-alpha(0.38);
-                            Path {
-                                x: 19px; y: 19px; width: 32px; height: 32px;
-                                viewbox-width: 24; viewbox-height: 24;
-                                commands: "M 12 16 V 4 M 7 9 L 12 4 L 17 9 M 4 16 V 20 H 20 V 16";
-                                fill: transparent; stroke: Theme.accent; stroke-width: 1.8px; stroke-line-cap: round; stroke-line-join: round;
+                            width: parent.width; height: 70px;
+                            background: transparent;
+                            Rectangle {
+                                x: (parent.width - self.width) / 2;
+                                width: 70px; height: 70px; border-radius: 22px;
+                                background: Theme.accent.with-alpha(0.20);
+                                border-width: 1px; border-color: Theme.accent.with-alpha(0.38);
+                                Path {
+                                    x: 19px; y: 19px; width: 32px; height: 32px;
+                                    viewbox-width: 24; viewbox-height: 24;
+                                    commands: "M 12 16 V 4 M 7 9 L 12 4 L 17 9 M 4 16 V 20 H 20 V 16";
+                                    fill: transparent; stroke: Theme.accent; stroke-width: 1.8px; stroke-line-cap: round; stroke-line-join: round;
+                                }
                             }
                         }
-                        Text { text: root.phase == "running" ? "Konversi sedang berjalan" : "Seret file ke sini"; color: Theme.text; font-size: 18px; font-weight: 650; horizontal-alignment: center; }
-                        Text { text: "atau pilih dari komputer — banyak file sekaligus"; color: Theme.text-dim; font-size: 12px; horizontal-alignment: center; }
+                        Text {
+                            width: parent.width;
+                            text: root.phase == "running" ? "Konversi sedang berjalan" : "Seret file ke sini";
+                            color: Theme.text; font-size: 18px; font-weight: 650;
+                            horizontal-alignment: center;
+                        }
+                        Text {
+                            width: parent.width;
+                            text: "atau pilih dari komputer — banyak file sekaligus";
+                            color: Theme.text-dim; font-size: 12px;
+                            horizontal-alignment: center;
+                        }
                         Rectangle {
-                            width: 104px; height: 38px; border-radius: 12px; background: Theme.accent;
-                            Text { text: "＋  Pilih file"; color: #ffffff; font-size: 12px; font-weight: 650; horizontal-alignment: center; vertical-alignment: center; }
-                            TouchArea { enabled: root.phase != "running"; clicked => { root.pick-file(); } }
+                            width: parent.width; height: 38px;
+                            background: transparent;
+                            Rectangle {
+                                x: (parent.width - self.width) / 2;
+                                width: 104px; height: 38px; border-radius: 12px;
+                                background: Theme.accent;
+                                Text {
+                                    text: "＋  Pilih file"; color: #ffffff; font-size: 12px; font-weight: 650;
+                                    horizontal-alignment: center; vertical-alignment: center;
+                                }
+                                TouchArea { enabled: root.phase != "running"; clicked => { root.pick-file(); } }
+                            }
                         }
                         HorizontalLayout {
-                            alignment: center; spacing: 6px;
+                            width: parent.width;
+                            alignment: center;
+                            spacing: 6px;
                             ConvertTag { label: "JPG · PNG · WEBP · BMP · GIF"; }
                             ConvertTag { label: "Gambar → PDF"; }
                             ConvertTag { label: "PDF → Gambar"; }
