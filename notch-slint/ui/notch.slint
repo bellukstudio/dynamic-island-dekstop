@@ -3121,21 +3121,21 @@ component SpeechBubble inherits Rectangle {
     background: #08090df5;
     animate width {
         duration: root.motion-exiting
-            ? 420ms
-            : (root.motion-active && root.motion-entering && !root.motion-expanding ? 0ms : 420ms);
-        easing: cubic-bezier(0.65, 0, 0.35, 1);
+            ? 300ms
+            : (root.motion-active && root.motion-entering && !root.motion-expanding ? 0ms : 300ms);
+        easing: cubic-bezier(0.42, 0, 0.58, 1);
     }
     animate height {
         duration: root.motion-exiting
             ? (root.motion-collapsing ? 260ms : 0ms)
-            : (root.motion-active && root.motion-entering && !root.motion-expanding ? 0ms : 360ms);
-        easing: cubic-bezier(0.65, 0, 0.35, 1);
+            : (root.motion-active && root.motion-entering && !root.motion-expanding ? 0ms : 300ms);
+        easing: cubic-bezier(0.42, 0, 0.58, 1);
     }
     animate opacity {
         duration: root.motion-exiting ? (root.motion-collapsing ? 260ms : 0ms) : 220ms;
-        easing: cubic-bezier(0.65, 0, 0.35, 1);
+        easing: cubic-bezier(0.42, 0, 0.58, 1);
     }
-    animate border-radius { duration: 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+    animate border-radius { duration: 300ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
 
     // Konten mengikuti area yang sedang melebar; teks tidak boleh muncul di luar background
     // pada frame awal animasi (khususnya ketika lebar bubble masih mendekati nol).
@@ -3144,7 +3144,7 @@ component SpeechBubble inherits Rectangle {
         // Tinggi mask mengikuti badan bubble: isi ikut terbuka dari atas ke bawah
         // dan tertutup kembali dari bawah ke atas tanpa fase tambahan yang terlambat.
         opacity: root.motion-active && root.motion-entering && !root.motion-expanding ? 0 : 1;
-        animate opacity { duration: 160ms; easing: ease-out; }
+        animate opacity { duration: 220ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
         width: parent.width;
         height: parent.height;
         clip: true;
@@ -3193,8 +3193,8 @@ component SpeechBubble inherits Rectangle {
         opacity: root.motion-active && ((root.motion-entering && !root.motion-expanding) || root.motion-exiting)
             ? 0 : Math.min(1.0, root.width / 32px);
         animate opacity {
-            duration: root.motion-exiting ? (root.motion-collapsing ? 260ms : 420ms) : 220ms;
-            easing: cubic-bezier(0.65, 0, 0.35, 1);
+            duration: root.motion-exiting ? (root.motion-collapsing ? 260ms : 300ms) : 220ms;
+            easing: cubic-bezier(0.42, 0, 0.58, 1);
         }
         x: root.side ? (root.side-right ? parent.width - 2px : -10px) : root.tail-center - 9px;
         y: root.side ? root.tail-center - 9px : parent.height - 3px;
@@ -7555,14 +7555,14 @@ export component NotchWindow inherits Window {
             // Greeting inline: reveal tinggi terlebih dahulu, lalu lebar; penutupan mempertahankan tepi atas.
             Rectangle {
                 y: 0px;
-                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 visible: (root.greeting-inline-visible && !root.expanded)
                     || self.opacity > 0.01 || (root.greeting-animation-active && root.greeting-exiting);
                 opacity: root.message-content-visible
                     ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-greeting
                         ? 1.0 : (root.greeting-inline-visible && !root.expanded ? 1.0 : 0.0))
                     : 0.0;
-                animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 width: parent.width;
                 height: parent.height;
                 clip: true;
@@ -7678,7 +7678,7 @@ export component NotchWindow inherits Window {
                     || (root.message-animation-active && root.message-exiting && root.message-is-meeting && !root.message-collapsing));
                 visible: self.meeting-message-shown || self.width > 0px;
                 y: 0px;
-                animate y { duration: root.message-exiting ? 260ms : 320ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate y { duration: root.message-exiting ? 260ms : 320ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 x: (parent.width - self.width) / 2;
                 width: self.meeting-message-shown
                     ? 130px
@@ -7686,9 +7686,9 @@ export component NotchWindow inherits Window {
                 height: self.meeting-message-shown ? 34px : 0px;
                 opacity: self.meeting-message-shown ? 1 : 0;
                 clip: true;
-                animate width { duration: root.message-animation-active && root.message-exiting && root.message-collapsing ? 260ms : (root.message-animation-active && root.message-entering && !root.message-expanding ? 0ms : 260ms); easing: cubic-bezier(0.65, 0, 0.35, 1); }
-                animate height { duration: root.message-animation-active && ((root.message-entering && !root.message-expanding) || (root.message-exiting && root.message-collapsing)) ? 260ms : 360ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
-                animate opacity { duration: root.message-animation-active && root.message-exiting && root.message-collapsing ? 260ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate width { duration: root.message-animation-active && root.message-exiting && root.message-collapsing ? 260ms : (root.message-animation-active && root.message-entering && !root.message-expanding ? 0ms : 300ms); easing: cubic-bezier(0.42, 0, 0.58, 1); }
+                animate height { duration: root.message-animation-active && ((root.message-entering && !root.message-expanding) || (root.message-exiting && root.message-collapsing)) ? 260ms : 300ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
+                animate opacity { duration: root.message-animation-active && root.message-exiting && root.message-collapsing ? 260ms : 220ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 border-radius: 17px;
                 background: #171923f5;
                 border-width: 1px;
@@ -7721,13 +7721,13 @@ export component NotchWindow inherits Window {
             // Overlay Adzan saat notch menciut: status jelas dan tombol berhenti, mengikuti skala notch.
             Rectangle {
                 y: 0px;
-                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 visible: (root.hud-visible && root.dock < 2 && !root.expanded && !root.dragging) || self.opacity > 0.01;
                 opacity: root.message-content-visible
                     ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-hud
                         ? 1.0 : (root.hud-visible && root.dock < 2 && !root.expanded && !root.dragging ? 1.0 : 0.0))
                     : 0.0;
-                animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 width: parent.width; height: parent.height; clip: true;
                 HudPanel {
                     kind: root.hud-kind; value: root.hud-value; value-text: root.hud-value-text;
@@ -7739,13 +7739,13 @@ export component NotchWindow inherits Window {
 
             AdhanOverlay {
                 y: 0px;
-                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 visible: (root.adhan-active && !root.expanded && !root.dragging) || self.opacity > 0.01;
                 opacity: root.message-content-visible
                     ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-adhan
                         ? 1.0 : (root.adhan-active && !root.expanded && !root.dragging ? 1.0 : 0.0))
                     : 0.0;
-                animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 180ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 x: 0px;
                 width: parent.width;
                 height: parent.height;
@@ -8009,14 +8009,14 @@ export component NotchWindow inherits Window {
             // konten mengikuti kliping tinggi kapsul, lalu kapsul melebar ke samping.
             Rectangle {
                 y: 0px;
-                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 visible: root.nudge-inline || self.opacity > 0.01
                     || (root.message-animation-active && root.message-exiting && root.dock < 2 && (root.message-is-nudge || root.message-is-reminder));
                 opacity: root.message-content-visible
                     ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && (root.message-is-nudge || root.message-is-reminder)
                         ? 1.0 : (root.nudge-inline ? 1.0 : 0.0))
                     : 0.0;
-                animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 width: parent.width;
                 height: parent.height;
                 clip: true;
@@ -8098,13 +8098,13 @@ export component NotchWindow inherits Window {
         // sebelumnya membuat panel langsung muncul tanpa transisi opacity.
         DeviceNoticePanel {
             y: 0px;
-                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+                animate y { duration: root.message-exiting ? 420ms : 420ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
             visible: root.device-notice-inline || self.opacity > 0.01;
             opacity: root.message-content-visible
                 ? (root.message-animation-active && root.message-exiting && !root.message-collapsing && root.message-is-device
                     ? 1.0 : (root.device-notice-inline ? 1.0 : 0.0))
                 : 0.0;
-            animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+            animate opacity { duration: root.message-exiting ? (root.message-collapsing ? 260ms : 0ms) : 220ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
             x: 0px;
             width: parent.width;
             height: parent.height;
