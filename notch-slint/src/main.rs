@@ -2338,8 +2338,9 @@ fn main() -> Result<(), slint::PlatformError> {
             // jendela baru diperkecil setelah animasi menciut selesai
             let weak2 = weak.clone();
             let shell = shell.clone();
-            // Animasi badan berlangsung 300 ms; beri 40 ms untuk frame terakhir sebelum window diperkecil.
-            shrink.start(TimerMode::SingleShot, Duration::from_millis(340), move || {
+            // Tunggu transisi 300 ms, termasuk fade siluet Bottom/Side 120 ms dan frame akhir,
+            // baru kecilkan native window agar radius tidak terpotong sebelum kembali ke bentuk collapsed.
+            shrink.start(TimerMode::SingleShot, Duration::from_millis(420), move || {
                 shrink_window_synced(weak2.clone(), shell.clone());
             });
         })
