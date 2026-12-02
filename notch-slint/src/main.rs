@@ -2283,6 +2283,12 @@ fn main() -> Result<(), slint::PlatformError> {
         let shell = shell.clone();
         Rc::new(move || {
             let Some(w) = weak.upgrade() else { return };
+            // Adzan memprioritaskan overlay playback: hover tidak boleh memicu resize hub
+            // yang menyembunyikan overlay dan memulai ulang animasi pesan.
+            if w.get_adhan_active() {
+                pending.stop();
+                return;
+            }
             shrink.stop();
             pending.stop();
             // Dengan wajah jam, halaman home harus ditetapkan sebelum ukuran native dihitung.
@@ -2362,7 +2368,9 @@ fn main() -> Result<(), slint::PlatformError> {
             w.set_play_interaction_active(hovered);
             if hovered {
                 close_timer.stop();
-                if !w.get_expanded() {
+                // Selama Adzan, hover tetap terdeteksi tetapi tidak membuka hub.
+                // Ini juga mencegah native window resize bertabrakan dengan animasi Adzan.
+                if !w.get_expanded() && !w.get_adhan_active() {
                     let e = expand_on_hover.clone();
                     open_timer.start(TimerMode::SingleShot, Duration::from_millis(open_ms.get()), move || e());
                 }
@@ -3854,6 +3862,11 @@ fn main() -> Result<(), slint::PlatformError> {
         let eye = eye.clone();
         eye_timer.start(TimerMode::Repeated, Duration::from_millis(16), move || {
             let Some(w) = weak.upgrade() else { return };
+            // Mata disembunyikan oleh hub maupun overlay Adzan. Jangan polling pointer
+            // atau merender bitmap mata 60 FPS ketika hasilnya tidak sedang ditampilkan.
+            if w.get_expanded() || w.get_adhan_active() {
+                return;
+            }
             let now = Instant::now();
             let ts = started.elapsed().as_secs_f32();
             let hour = platform::local_time().0;
@@ -3925,10 +3938,6 @@ fn main() -> Result<(), slint::PlatformError> {
                 e.next_blink = ts + base + e.rng.next() * 3.5;
             }
             let blink = ts < e.blink_until;
-
-            if w.get_expanded() {
-                return; // mata tersembunyi saat hub terbuka: tidak perlu menggambar
-            }
 
             let (canvas_w, canvas_h) = match w.get_dock() {
                 0 => (EYES_W, EYES_TOP_H),
