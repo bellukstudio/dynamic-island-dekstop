@@ -7319,8 +7319,24 @@ export component NotchWindow inherits Window {
         border-bottom-left-radius: root.dragging ? 29px : ((root.dock == 2 || root.dock == 3) ? 0px : self.r);
         border-bottom-right-radius: root.dragging ? 29px : ((root.dock == 2 || root.dock == 4) ? 0px : self.r);
         animate r { duration: 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
-        // Clipping parent dimatikan agar visual tidak terpotong kotak saat gerakan dock.
+        // Clipping parent dimatikan agar siluet notch dan bahu telinga bisa menyatu di luar badan.
+        // Top/Bottom ears are children of the pill: their coordinates are body-relative, not window-relative.
+        // The 0.5 px (top) / 1 px (bottom) overlap hides antialias seams at the body join.
         clip: false;
+        Ear {
+            s: root.ui-scale;
+            visible: root.dock == 0 || root.dock == 2;
+            kind: root.dock == 2 ? 2 : 0;
+            x: -10px * root.ui-scale;
+            y: root.dock == 2 ? parent.height - 10px * root.ui-scale : 0px;
+        }
+        Ear {
+            s: root.ui-scale;
+            visible: root.dock == 0 || root.dock == 2;
+            kind: root.dock == 2 ? 3 : 1;
+            x: parent.width - (root.dock == 0 ? 0.5px : 1px) * root.ui-scale;
+            y: root.dock == 2 ? parent.height - 10px * root.ui-scale : 0px;
+        }
         // Membuka dan menutup sama dengan transisi #notch di Tauri (base.css): 300 ms cubic-bezier(.42, 0, .58, 1).
         // Kurva ease-in-out yang sama untuk lebar dan tinggi mencegah gerak vertikal terasa mendahului gerak horizontal.
         // Transisi tetap dua tahap: buka tinggi, lalu lebarkan panel secara simetris dari tengah.
@@ -8134,9 +8150,7 @@ export component NotchWindow inherits Window {
         emoji-image-available: root.nudge-emoji-image-available;
     }
 
-    // Telinga cekung: atas/bawah mengapit pil secara horizontal; dock samping mengapitnya secara vertikal.
-    Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 2 : 0; x: pill.x - 10px * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
-    Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 3 : 1; x: pill.x + pill.width - (root.dock == 0 ? 0.5px : 1px) * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
+    // Telinga samping tetap mengikuti orientasi vertikal badan Side Dock.
     Ear { s: root.ui-scale; visible: (root.dock == 3 || root.dock == 4) && !root.dragging; opacity: root.pill-fade; kind: root.dock == 3 ? 4 : 6; x: root.dock == 3 ? 0px : root.width - 10px * root.ui-scale; y: pill.y - 10px * root.ui-scale; }
     Ear { s: root.ui-scale; visible: (root.dock == 3 || root.dock == 4) && !root.dragging; opacity: root.pill-fade; kind: root.dock == 3 ? 5 : 7; x: root.dock == 3 ? 0px : root.width - 10px * root.ui-scale; y: pill.y + pill.height; }
 }
