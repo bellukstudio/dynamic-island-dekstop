@@ -6792,7 +6792,9 @@ export component NotchWindow inherits Window {
     // Dock bawah/samping memakai SpeechBubble.
     property <bool> meeting-inline: !root.meeting-active && root.meeting-finished != "" && !root.expanded && !root.dragging && root.dock < 2;
     property <bool> nudge-inline: root.dock < 2 && !root.expanded && !root.dragging && !root.greeting-inline-visible
-        && !root.meeting-active && !root.adhan-active && (root.nudge-visible || root.reminder-alert-visible);
+        && !root.meeting-active && root.meeting-finished == ""
+        && !root.adhan-active && !root.hud-visible && !root.device-notice-visible
+        && (root.nudge-visible || root.reminder-alert-visible);
     // Adzan tampil di dalam badan notch (dock atas/melayang): pil melebar supaya teks dan tombol berhenti muat.
     property <bool> adhan-inline: root.adhan-active && root.dock < 2 && !root.expanded && !root.dragging && !root.greeting-inline-visible;
     property <bool> device-notice-inline: root.device-notice-visible && !root.expanded && !root.dragging && !root.geometry-hold && root.dock < 2;
@@ -7420,9 +7422,9 @@ export component NotchWindow inherits Window {
                     }
                 }
                 EqBars {
-                    x: parent.width - (16px + 18px) * parent.media-scale;
+                    x: parent.width - (16px + 21px) * parent.media-scale;
                     y: (root.dock == 0 ? 6px : 10px) * parent.media-scale;
-                    width: 18px * parent.media-scale;
+                    width: 21px * parent.media-scale;
                     height: 14px * parent.media-scale;
                     scale: parent.media-scale;
                     playing: root.media-playing;
@@ -7464,9 +7466,9 @@ export component NotchWindow inherits Window {
                     commands: "M 0 0 H 100 V 100 H 0 Z M 0 50 A 50 50 0 1 0 100 50 A 50 50 0 1 0 0 50 Z";
                 }
                 if !root.media-has-art: EqBars {
-                    x: (parent.width - 18px * parent.media-scale) / 2;
+                    x: (parent.width - 21px * parent.media-scale) / 2;
                     y: (parent.height - 14px * parent.media-scale) / 2;
-                    width: 18px * parent.media-scale;
+                    width: 21px * parent.media-scale;
                     height: 14px * parent.media-scale;
                     scale: parent.media-scale;
                     playing: root.media-playing;
