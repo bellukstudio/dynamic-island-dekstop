@@ -126,9 +126,9 @@ impl Shell {
                 else if adhan || meeting_notice { 34.0 }
                 else if nudge_inline { if compact_nudge_media { 40.0 } else { 68.0 } }
                 else if dock == Dock::Top { 24.0 } else { 34.0 };
-            // Telinga atas melebar 17 px di kiri dan kanan badan notch.
-            // Masukkan keduanya ke native hit-test region agar hover tidak putus di area telinga.
-            let ear_extension = if dock == Dock::Top { 34.0 } else { 0.0 };
+            // Telinga atas mengikuti position.css: radius 10 px, menonjol 10 px pada tiap sisi.
+            // Native hit-test region harus sama dengan dua ekstensi visual, tidak lagi 17 px.
+            let ear_extension = if dock == Dock::Top { 20.0 } else { 0.0 };
             let hit_w = ((body_w + ear_extension) * sf).round() as i32;
             let hit_h = (body_h * sf).round() as i32;
             let x = ((size.0 as i32 - hit_w) / 2).max(0);
