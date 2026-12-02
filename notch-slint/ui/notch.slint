@@ -180,8 +180,8 @@ component TabIcon inherits Rectangle {
 // "Telinga" cekung di sisi pil (radius 10 px seperti `--e` di position.css). Menyatukan notch dengan
 // tepi layar: di atas saat menempel ke atas, di bawah (dibalik) saat menempel ke dasar layar.
 component Ear inherits Path {
-    // Telinga dock atas membentuk bahu lebar 17 x 24 px seperti notch layar: lebar di bibir atas,
-    // lalu melengkung menyatu dengan badan tengah. Bentuk dock bawah/samping tetap memakai geometri lama.
+    // Dock atas mengikuti pseudo-element Tauri: 10.5 x 10 px, radius 10 px, overlap 0.5 px pada badan.
+    // Dock bawah/samping mempertahankan geometri 11 x 10 dan 10 x 10 yang sudah simetris.
     // kind: 0/1 = atas kiri/kanan, 2/3 = bawah kiri/kanan, 4..7 = sisi kiri/kanan.
     in property <int> kind: 0;
     in property <float> s: 1.0;
@@ -8135,7 +8135,7 @@ export component NotchWindow inherits Window {
     }
 
     // Telinga cekung: atas/bawah mengapit pil secara horizontal; dock samping mengapitnya secara vertikal.
-    Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 2 : 0; x: pill.x - (root.dock == 0 ? 10px : 10px) * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
+    Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 2 : 0; x: pill.x - 10px * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
     Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 3 : 1; x: pill.x + pill.width - (root.dock == 0 ? 0.5px : 1px) * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
     Ear { s: root.ui-scale; visible: (root.dock == 3 || root.dock == 4) && !root.dragging; opacity: root.pill-fade; kind: root.dock == 3 ? 4 : 6; x: root.dock == 3 ? 0px : root.width - 10px * root.ui-scale; y: pill.y - 10px * root.ui-scale; }
     Ear { s: root.ui-scale; visible: (root.dock == 3 || root.dock == 4) && !root.dragging; opacity: root.pill-fade; kind: root.dock == 3 ? 5 : 7; x: root.dock == 3 ? 0px : root.width - 10px * root.ui-scale; y: pill.y + pill.height; }
