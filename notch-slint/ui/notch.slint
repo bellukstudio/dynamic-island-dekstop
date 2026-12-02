@@ -7329,7 +7329,8 @@ export component NotchWindow inherits Window {
         border-top-right-radius: root.dragging ? 29px : ((root.dock == 0 || root.dock == 4) ? 0px : self.r);
         border-bottom-left-radius: root.dragging ? 29px : ((root.dock == 2 || root.dock == 3) ? 0px : self.r);
         border-bottom-right-radius: root.dragging ? 29px : ((root.dock == 2 || root.dock == 4) ? 0px : self.r);
-        animate r { duration: 420ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+        // Samakan ritme badan Notch dengan transisi 300 ms pada Tauri.
+        animate r { duration: 300ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
         // Clipping parent dimatikan agar siluet notch dan bahu telinga bisa menyatu di luar badan.
         // Top/Bottom ears are children of the pill: their coordinates are body-relative, not window-relative.
         // The 0.5 px (top) / 1 px (bottom) overlap hides antialias seams at the body join.
@@ -7354,13 +7355,13 @@ export component NotchWindow inherits Window {
         // Semua panel pesan membuka dari atas ke bawah sambil melebar dari tengah ke sisi.
         animate width {
             duration: root.message-animation-active && root.dock < 2 && !root.expanded && !root.dragging && !root.geometry-hold
-                && root.message-entering && !root.message-expanding ? 220ms : 420ms;
-            easing: cubic-bezier(0.65, 0, 0.35, 1);
+                && root.message-entering && !root.message-expanding ? 220ms : 300ms;
+            easing: cubic-bezier(0.42, 0, 0.58, 1);
         }
         animate height {
             duration: root.message-animation-active && root.dock < 2
-                && ((root.message-entering && !root.message-expanding) || (root.message-exiting && root.message-collapsing)) ? 260ms : 360ms;
-            easing: cubic-bezier(0.65, 0, 0.35, 1);
+                && ((root.message-entering && !root.message-expanding) || (root.message-exiting && root.message-collapsing)) ? 260ms : 300ms;
+            easing: cubic-bezier(0.42, 0, 0.58, 1);
         }
 
         // Badan setengah lingkaran menghadap ke dalam layar: bawah 80x44 (radius 40), kiri/kanan 60x120 (radius 60).
@@ -7386,7 +7387,7 @@ export component NotchWindow inherits Window {
             image-fit: fill;
             visible: root.has-decor;
             opacity: root.expanded ? 1 : 0;
-            animate opacity { duration: 220ms; }
+            animate opacity { duration: 180ms; }
         }
 
         // Konten dibungkus TouchArea sebagai induk: has-hover tetap true saat kursor berada di atas
@@ -7716,10 +7717,15 @@ export component NotchWindow inherits Window {
 
             // Hub: tab + halaman
             Rectangle {
+                // Konten bergerak masuk dari arah tepi docking, serupa layer Tauri (translate + fade).
+                x: root.expanded ? 0px : (root.dock == 3 ? -8px : (root.dock == 4 ? 8px : 0px));
+                y: root.expanded ? 0px : (root.dock == 0 ? -8px : (root.dock == 2 ? 8px : 0px));
+                animate x { duration: 300ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
+                animate y { duration: 300ms; easing: cubic-bezier(0.42, 0, 0.58, 1); }
                 // Tetap tergambar selama memudar keluar, supaya hub tidak lenyap seketika saat pil menciut.
                 visible: root.expanded || self.opacity > 0.01;
                 opacity: root.expanded ? 1 : 0;
-                animate opacity { duration: root.expanded ? 180ms : 120ms; delay: root.expanded ? 80ms : 0ms; }
+                animate opacity { duration: 180ms; delay: root.expanded ? 80ms : 0ms; }
 
                 HorizontalLayout {
                     x: 15px;
