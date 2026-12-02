@@ -82,6 +82,12 @@ use shell::*;
 use window_behavior::*;
 use window_size::*;
 
+// Shared message motion timeline. Enter reveals the compact orb, then expands.
+// Exit shrinks width first, then height/content, with a small final-frame buffer.
+const MESSAGE_REVEAL_DELAY_MS: u64 = 270;
+const MESSAGE_EXIT_WIDTH_MS: u64 = 300;
+const MESSAGE_MOTION_TOTAL_MS: u64 = 600;
+
 slint::include_modules!();
 
 /// Keep the Unicode string as the source of truth and refresh only its cached color image.
@@ -383,11 +389,11 @@ fn main() -> Result<(), slint::PlatformError> {
                 w.set_message_exiting(false);
                 w.set_message_collapsing(false);
 
-                // Fase awal: mini-player/jam menyusut ke orb (220 ms); konten pesan tetap tersembunyi.
-                // Setelah 270 ms, orb membuka tinggi dan melebar mengikuti konten (360–420 ms).
+                // Fase awal menahan bentuk compact; setelah reveal delay, semua jenis pesan membuka
+                // tinggi/lebar dengan durasi dan easing yang sama seperti Greeting.
                 let weak_vertical = weak.clone();
                 let vertical_generation = motion_generation.clone();
-                Timer::single_shot(Duration::from_millis(270), move || {
+                Timer::single_shot(Duration::from_millis(MESSAGE_REVEAL_DELAY_MS), move || {
                     if vertical_generation.get() != generation { return; }
                     if let Some(w) = weak_vertical.upgrade() {
                         if w.get_message_animation_active()
@@ -401,7 +407,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
                 let weak_enter = weak.clone();
                 let enter_generation = motion_generation.clone();
-                Timer::single_shot(Duration::from_millis(720), move || {
+                Timer::single_shot(Duration::from_millis(MESSAGE_MOTION_TOTAL_MS), move || {
                     if enter_generation.get() != generation { return; }
                     if let Some(w) = weak_enter.upgrade() {
                         if w.get_message_animation_active() && !w.get_message_exiting() {
@@ -417,10 +423,10 @@ fn main() -> Result<(), slint::PlatformError> {
                 w.set_message_exiting(true);
                 w.set_message_collapsing(false);
 
-                // Tutup terbalik: lebar kembali ke diameter orb (420 ms), lalu tinggi menguncup (260 ms).
+                // Tutup terbalik: lebar kembali ke orb selama 300 ms, lalu tinggi dan konten menguncup 260 ms.
                 let weak_collapse = weak.clone();
                 let collapse_generation = motion_generation.clone();
-                Timer::single_shot(Duration::from_millis(420), move || {
+                Timer::single_shot(Duration::from_millis(MESSAGE_EXIT_WIDTH_MS), move || {
                     if collapse_generation.get() != generation { return; }
                     if let Some(w) = weak_collapse.upgrade() {
                         if w.get_message_animation_active() && w.get_message_exiting() {
@@ -431,7 +437,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
                 let weak_exit = weak.clone();
                 let exit_generation = motion_generation.clone();
-                Timer::single_shot(Duration::from_millis(720), move || {
+                Timer::single_shot(Duration::from_millis(MESSAGE_MOTION_TOTAL_MS), move || {
                     if exit_generation.get() != generation { return; }
                     if let Some(w) = weak_exit.upgrade() {
                         let still_visible = w.get_nudge_visible()
