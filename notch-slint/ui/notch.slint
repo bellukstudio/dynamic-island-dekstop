@@ -186,13 +186,14 @@ component Ear inherits Path {
     in property <int> kind: 0;
     in property <float> s: 1.0;
     property <bool> overlaps: kind <= 3;
-    width: (kind <= 1 ? 17px : (overlaps ? 11px : 10px)) * s;
-    height: (kind <= 1 ? 24px : 10px) * s;
-    viewbox-width: kind <= 1 ? 17 : (overlaps ? 11 : 10);
-    viewbox-height: kind <= 1 ? 24 : 10;
+    width: (kind <= 1 ? 10.5px : (overlaps ? 11px : 10px)) * s;
+    height: 10px * s;
+    viewbox-width: kind <= 1 ? 10.5 : (overlaps ? 11 : 10);
+    viewbox-height: 10;
     fill: Theme.body;
-    commands: kind == 0 ? "M 0 0 L 17 0 L 17 24 C 9 24 9 8 0 0 Z"
-            : kind == 1 ? "M 17 0 L 0 0 L 0 24 C 8 24 8 8 17 0 Z"
+    // Top ears reproduce position.css radial-gradient geometry. The two paths are exact mirrors.
+    commands: kind == 0 ? "M 0 0 L 10.5 0 L 10.5 10 L 10 10 A 10 10 0 0 0 0 0 Z"
+            : kind == 1 ? "M 10.5 0 L 0 0 L 0 10 L 0.5 10 A 10 10 0 0 1 10.5 0 Z"
             : kind == 2 ? "M 0 10 L 11 10 L 11 0 L 10 0 A 10 10 0 0 1 0 10 Z"
             : kind == 3 ? "M 11 10 L 0 10 L 0 0 L 1 0 A 10 10 0 0 0 11 10 Z"
             : kind == 4 ? "M 0 0 L 0 10 L 10 10 A 10 10 0 0 1 0 0 Z"
@@ -8134,8 +8135,8 @@ export component NotchWindow inherits Window {
     }
 
     // Telinga cekung: atas/bawah mengapit pil secara horizontal; dock samping mengapitnya secara vertikal.
-    Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 2 : 0; x: pill.x - (root.dock == 0 ? 17px : 10px) * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
-    Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 3 : 1; x: pill.x + pill.width - 1px * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
+    Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 2 : 0; x: pill.x - (root.dock == 0 ? 10px : 10px) * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
+    Ear { s: root.ui-scale; visible: root.dock == 0 || root.dock == 2; opacity: root.pill-fade; kind: root.dock == 2 ? 3 : 1; x: pill.x + pill.width - (root.dock == 0 ? 0.5px : 1px) * root.ui-scale; y: root.dock == 2 ? root.height - 10px * root.ui-scale : 0px; }
     Ear { s: root.ui-scale; visible: (root.dock == 3 || root.dock == 4) && !root.dragging; opacity: root.pill-fade; kind: root.dock == 3 ? 4 : 6; x: root.dock == 3 ? 0px : root.width - 10px * root.ui-scale; y: pill.y - 10px * root.ui-scale; }
     Ear { s: root.ui-scale; visible: (root.dock == 3 || root.dock == 4) && !root.dragging; opacity: root.pill-fade; kind: root.dock == 3 ? 5 : 7; x: root.dock == 3 ? 0px : root.width - 10px * root.ui-scale; y: pill.y + pill.height; }
 }
