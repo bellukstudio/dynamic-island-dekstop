@@ -1,6 +1,6 @@
 // @ts-nocheck
 // Lirik, sinkronisasi, dan lebar compact lyrics.
-// ---------- lirik lagu (diperluas dari halaman media) ----------
+// ---------- lirik lagu (inline di halaman media) ----------
 type LyLine = {
     t: number;
     text: string;
@@ -48,7 +48,6 @@ export function register(ctx: Record<string, any>): void {
       });
   };
   ctx.renderLyrics = function renderLyrics() {
-      document.getElementById("m-lyrics")?.classList.toggle("off", ctx.lyState === "idle" || ctx.lyState === "none");
       ctx.lyLines.classList.toggle("plain", !!ctx.ly && !ctx.ly.synced);
       ctx.lyLines.replaceChildren();
       ctx.lyIdx = -2;
@@ -75,7 +74,7 @@ export function register(ctx: Record<string, any>): void {
           d.textContent = l.text || "♪";
           ctx.lyLines.appendChild(d);
       });
-      if (ctx.notch.dataset.view === "lyr")
+      if (ctx.notch.dataset.view === "hub" && ctx.names[ctx.page] === "media")
           ctx.tickLyrics(true);
   };
   ctx.lyIndex = function lyIndex(): number {
@@ -179,15 +178,13 @@ export function register(ctx: Record<string, any>): void {
       if (!manual || force)
           ctx.centerLyric(force);
   };
-  ctx.openLyrics = function openLyrics() {
-      ctx.hubByHover = true; // menutup otomatis saat kursor keluar, seperti hub
-      ctx.closeAt = 0;
-      ctx.expand("lyr", 0);
-      ctx.tickLyrics(true);
-  };
 }
 
 export function init(ctx: Record<string, any>): void {
+  document.querySelector<HTMLElement>(".p-media")?.classList.toggle(
+      "lyrics-disabled",
+      !ctx.featureOn("lyrics"),
+  );
   ctx.ly = null;
   ctx.lyKey = "";
   ctx.lyState = "idle";
@@ -211,7 +208,7 @@ export function init(ctx: Record<string, any>): void {
   ctx.clCtx = null;
   // Lirik cukup diperbarui dua kali per detik; saat tidak ada lirik, hindari kerja DOM.
   setInterval(() => {
-      if (ctx.notch.dataset.view === "lyr") {
+      if (ctx.notch.dataset.view === "hub" && ctx.names[ctx.page] === "media") {
           ctx.tickLyrics();
       } else if (ctx.playing && ctx.lyState === "ok" && ctx.ly?.lines.length) {
           ctx.updateCompactLyric();
@@ -219,10 +216,6 @@ export function init(ctx: Record<string, any>): void {
           ctx.updateCompactLyric();
       }
   }, 500);
-  if (!ctx.featureOn("lyrics"))
-      document.getElementById("m-lyrics")?.remove();
-  document.getElementById("m-lyrics")?.addEventListener("click", (e) => { e.stopPropagation(); ctx.openLyrics(); });
-  ctx.$("ly-back").addEventListener("click", (e) => { e.stopPropagation(); ctx.openHub(ctx.pageOf("media")); });
   ctx.renderLyrics(); // pesan awal "Putar musik..."
   
 }

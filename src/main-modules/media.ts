@@ -17,11 +17,10 @@ export function register(ctx: Record<string, any>): void {
       ctx.artToken++;
       ctx.artIsDefault = true;
       ctx.artEl.onload = null;
-      for (const el of [ctx.artEl, ctx.cArtEl, ctx.lyArtEl])
+      for (const el of [ctx.artEl, ctx.cArtEl])
           el.removeAttribute("data-icon");
       ctx.artEl.src = ctx.DEFAULT_ART;
       ctx.cArtEl.src = ctx.DEFAULT_ART;
-      ctx.lyArtEl.src = ctx.DEFAULT_ART;
       ctx.edgeDiscImg.src = ctx.DEFAULT_ART;
       ctx.artEl.style.visibility = ctx.cArtEl.style.visibility = "visible";
       if (!ctx.fixedAccent())
@@ -131,12 +130,11 @@ export function register(ctx: Record<string, any>): void {
               c.width = c.height = 0; // lepaskan bitmap canvas
           }
           catch { /* gambar lintas domain tidak bisa dibaca canvas: pakai aslinya */ }
-          for (const el of [ctx.artEl, ctx.cArtEl, ctx.lyArtEl])
+          for (const el of [ctx.artEl, ctx.cArtEl])
               el.toggleAttribute("data-icon", icon); // ikon aplikasi: tanpa tile gelap
           ctx.artEl.onload = () => ctx.accentFrom(ctx.artEl);
           ctx.artEl.src = small;
           ctx.cArtEl.src = small;
-          ctx.lyArtEl.src = small;
           ctx.edgeDiscImg.src = small;
           ctx.artEl.style.visibility = ctx.cArtEl.style.visibility = "visible";
       };
@@ -177,7 +175,6 @@ export function register(ctx: Record<string, any>): void {
 export function init(ctx: Record<string, any>): void {
   ctx.artEl = ctx.$("art") as HTMLImageElement;
   ctx.cArtEl = ctx.$("c-art") as HTMLImageElement;
-  ctx.lyArtEl = ctx.$("ly-art") as HTMLImageElement;
   ctx.lastTitle = "";
   ctx.compactLyrics = document.createElement("div");
   ctx.compactLyrics.id = "c-lyric";
@@ -209,8 +206,6 @@ export function init(ctx: Record<string, any>): void {
       ctx.playing = m.active && m.playing;
       ctx.$("m-title").textContent = m.active ? m.title || "Tanpa judul" : "Tidak ada media";
       ctx.$("m-artist").textContent = m.active ? m.artist : "Putar musik untuk memulai";
-      ctx.$("ly-title").textContent = m.active ? m.title || "Tanpa judul" : "Tidak ada media";
-      ctx.$("ly-artist").textContent = m.active ? m.artist : "";
       if (!m.active)
           ctx.showDefaultArt();
       ctx.mediaLen = m.active ? m.length : 0;

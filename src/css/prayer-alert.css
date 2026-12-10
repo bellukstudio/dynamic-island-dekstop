@@ -24,7 +24,7 @@
   height: 42px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 50%;
   color: rgb(var(--accent));
   background: rgba(var(--accent), .13);
   box-shadow: inset 0 0 0 1px rgba(var(--accent), .16);
@@ -35,8 +35,9 @@
   min-width: 0;
   overflow: hidden;
   color: var(--fg);
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -44,14 +45,14 @@
 .pr-alert-copy small {
   min-width: 0;
   overflow: hidden;
-  color: rgba(var(--fg-rgb), .68);
-  font-size: 10.5px;
+  color: rgba(var(--fg-rgb), .75);
+  font-size: 11px;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .pr-alert-right { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
-.pr-alert-right b { color: rgb(var(--accent)); font-size: 8px; line-height: 1; letter-spacing: .14em; }
+.pr-alert-right b { color: rgb(var(--accent)); font-size: 8.5px; font-weight: 800; line-height: 1; letter-spacing: .14em; }
 .pr-alert-wave { height: 17px; display: flex; align-items: center; justify-content: center; gap: 3px; }
 .pr-alert-wave i {
   width: 3px;

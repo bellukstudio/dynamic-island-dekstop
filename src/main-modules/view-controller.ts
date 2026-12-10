@@ -9,7 +9,11 @@ export function register(ctx: Record<string, any>): void {
       const [oldW, oldH] = ctx.SIZES[previousView] ?? [w, h];
       const isExpanding = w >= oldW && h >= oldH;
       const stillCurrent = () => requestId === ctx.sizeRequestId && ctx.lastView === view;
-      ctx.placeShell(view);
+      const [windowWidth, windowHeight] = ctx.winLogical(view);
+      const targetWindowKey = `${windowWidth}x${windowHeight}`;
+      // Avoid positioning against the target dimensions while the native window still has another size.
+      if (!ctx.nativeSizePromise && (!ctx.nativeSizeKey || ctx.nativeSizeKey === targetWindowKey))
+          ctx.placeShell(view);
       const finish = () => {
           if (!stillCurrent())
               return;
@@ -138,7 +142,10 @@ export function init(ctx: Record<string, any>): void {
           return true;
       return now - Math.max(ctx.selectOpenedAt, ctx.lastCursorMove) < ctx.SELECT_IDLE_MS;
   };
-  ctx.holdOpen = () => ctx.typing() || ctx.selectHeld();
+  ctx.prompterActive = () =>
+      Boolean((window as Window & { __PROMPTER_RUNNING__?: boolean }).__PROMPTER_RUNNING__) &&
+      ctx.names?.[ctx.page] === "prompter";
+  ctx.holdOpen = () => ctx.typing() || ctx.selectHeld() || ctx.prompterActive();
   ctx.holdSelect = () => { ctx.selectChosen = false; ctx.selectOpenedAt = Date.now(); ctx.selectHoldUntil = ctx.selectOpenedAt + 20000; ctx.closeAt = 0; };
   ctx.notch.addEventListener("mousedown", (e) => {
       if ((e.target as HTMLElement).closest?.("select"))

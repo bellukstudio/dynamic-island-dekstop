@@ -1803,6 +1803,8 @@
               <label><input type="checkbox" id="f-notes" data-feature="notes" /> Catatan</label>
               <label><input type="checkbox" id="f-prayer" data-feature="prayer" /> Jadwal shalat</label>
               <label><input type="checkbox" id="f-currency" data-feature="currency" /> Currency · Kurs &amp; saham</label>
+              <label><input type="checkbox" id="f-translate" data-feature="translate" /> Terjemahan</label>
+              <label><input type="checkbox" id="f-prompter" data-feature="prompter" /> Prompter</label>
             </div>
           </div>
           <div class="card">
@@ -2054,7 +2056,7 @@
     ]);
 
     // Daftar fitur disimpan di config.pages (urutan halaman = urutan di daftar itu)
-    const PAGE_IDS = ["media", "clock", "weather", "battery", "timer", "quick", "tools", "stats", "reminder", "notes", "clipboard", "shelf", "prayer", "currency"];
+    const PAGE_IDS = ["media", "clock", "weather", "battery", "timer", "quick", "tools", "stats", "reminder", "notes", "clipboard", "shelf", "prayer", "currency", "translate", "prompter"];
     const EXTRA_IDS = ["lyrics", "privacy"];
     const FEATURE_IDS = [...PAGE_IDS, ...EXTRA_IDS];
 

@@ -68,6 +68,8 @@
 }
 .rem-text strong {
   font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -98,8 +100,8 @@
   place-items: center;
   border-radius: 99px;
   background: rgba(var(--fg-rgb), 0.12);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 650;
   cursor: pointer;
   transition:
     background 0.15s,
@@ -111,9 +113,13 @@
 .rem-btn:active {
   transform: scale(0.94);
 }
+.rem-btn:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
 .rem-btn.rem-ok {
-  background: rgb(var(--accent));
-  color: #000;
+  background: var(--fg);
+  color: var(--bg);
 }
 .rem-btn.rem-ok:hover {
   filter: brightness(1.12);

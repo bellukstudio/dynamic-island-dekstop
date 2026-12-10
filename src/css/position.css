@@ -43,13 +43,6 @@
 }
 #art[data-icon],
 #c-art[data-icon],
-#ly-art[data-icon] {
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-  object-fit: contain;
-}
-
 /* ---------- posisi melayang (saat digeser menjauh dari tepi atas) ---------- */
 #notch.is-floating {
   border-radius: 18px !important;

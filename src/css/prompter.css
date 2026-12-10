@@ -1,0 +1,201 @@
+.p-prompter {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  padding: 8px 14px;
+  color: var(--fg);
+}
+
+#tp-input::-webkit-scrollbar,
+.tp-view::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+
+#tp-input::-webkit-scrollbar-track,
+.tp-view::-webkit-scrollbar-track {
+  margin: 4px 0;
+  border-radius: 99px;
+  background: rgba(var(--fg-rgb), 0.04);
+}
+
+#tp-input::-webkit-scrollbar-thumb,
+.tp-view::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: rgba(var(--fg-rgb), 0.22) padding-box;
+}
+
+#tp-input::-webkit-scrollbar-thumb:hover,
+.tp-view::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent), 0.75) padding-box;
+}
+
+#tp-input::-webkit-scrollbar-corner,
+.tp-view::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+#tp-input::-webkit-scrollbar-button,
+.tp-view::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.tp-input-wrap,
+.tp-preview-column {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.p-prompter[data-mode="play"] .tp-input-wrap,
+.p-prompter:not([data-mode="setup"]) .tp-input-wrap {
+  display: none;
+}
+
+.p-prompter[data-mode="setup"] .tp-preview-column {
+  display: none;
+}
+
+.tp-input-wrap {
+  gap: 6px;
+  color: rgba(var(--fg-rgb), 0.72);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.tp-setup-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tp-setup-head button,
+.tp-controls button {
+  min-height: 25px;
+  padding: 0 9px;
+  border: 1px solid rgba(var(--fg-rgb), 0.12);
+  border-radius: 8px;
+  background: rgba(var(--fg-rgb), 0.06);
+  color: var(--fg);
+  font: inherit;
+  font-size: 9.5px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tp-setup-head button:hover,
+.tp-controls button:hover {
+  background: rgba(var(--fg-rgb), 0.12);
+}
+
+.tp-setup-head .tp-primary,
+.tp-controls .tp-primary {
+  border-color: transparent;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.tp-setup-head .tp-primary:hover,
+.tp-controls .tp-primary:hover {
+  background: rgba(var(--fg-rgb), 0.84);
+}
+
+#tp-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  padding: 8px 9px;
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
+  border-radius: 9px;
+  background: rgba(var(--fg-rgb), 0.035);
+  color: var(--fg);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  resize: none;
+}
+
+#tp-input::placeholder {
+  color: rgba(var(--fg-rgb), 0.4);
+}
+
+.tp-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.tp-speed-wrap {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px;
+}
+
+.tp-speed-wrap label {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 5px;
+  color: rgba(var(--fg-rgb), 0.65);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+#tp-speed {
+  flex: 1 1 0;
+  min-width: 60px;
+  height: 12px;
+  margin: 0;
+  accent-color: rgb(var(--accent));
+}
+
+.tp-view {
+  position: relative;
+  flex: 1 1 70px;
+  min-height: 40px;
+  padding: 0 9px;
+  overflow: auto;
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
+  border-radius: 9px;
+  background: rgba(var(--fg-rgb), 0.035);
+}
+
+.tp-copy {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 12px 0;
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tp-copy:empty::before {
+  content: "Pratinjau teks berjalan akan muncul di sini…";
+  color: rgba(var(--fg-rgb), 0.36);
+}
+
+#tp-input:focus-visible,
+.tp-view:focus-visible,
+.tp-controls button:focus-visible,
+#tp-speed:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
+}

@@ -36,7 +36,11 @@
   min-width: 36px;
   min-height: 26px;
   height: auto;
-  border-radius: 9px;
+  border-radius: 11px;
+}
+.p-note .nt-add-actions > button:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
 }
 
 .p-note .nt-add #nt-expand {
@@ -45,8 +49,11 @@
   opacity: 0.82;
 }
 .p-note .nt-add #nt-expand:hover {
-  background: rgba(var(--fg-rgb), 0.17);
+  background: rgba(var(--fg-rgb), 0.14);
   opacity: 1;
+}
+.p-note .nt-add #nt-expand:active {
+  transform: scale(0.94);
 }
 .p-note .nt-add #nt-expand svg {
   transition: transform 180ms ease;

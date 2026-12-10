@@ -155,12 +155,13 @@ Vite hanya membundel halaman yang terdaftar di `build.rollupOptions.input` dalam
 ## Konfigurasi
 
 Rust membaca `config.toml` lalu menyediakan pengaturan ke antarmuka melalui `window.__CFG__`. Nilai kosong menggunakan nilai bawaan di `main.ts`.
+Halaman `translate` memuat bahasa dari endpoint LibreTranslate yang dipilih; teks hanya dikirim saat tombol terjemahkan ditekan. Halaman `prompter` menyimpan teks dan kecepatan gulir secara lokal di perangkat.
 
 ```toml
 scale = 1.0
 pages = ["media", "clock", "weather", "battery", "timer", "quick", "tools",
          "stats", "reminder", "notes", "clipboard", "shelf", "lyrics",
-         "privacy", "prayer", "currency"]
+         "privacy", "prayer", "currency", "translate", "prompter"]
 
 [appearance]
 theme = "auto"             # auto, light, dark, custom

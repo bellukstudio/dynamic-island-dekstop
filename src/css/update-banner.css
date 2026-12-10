@@ -44,7 +44,7 @@
   flex: 0 0 44px;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 50%;
   background: rgba(var(--accent), 0.18);
   color: rgb(var(--accent));
   box-shadow: 0 4px 18px rgba(var(--accent), 0.14);
@@ -66,7 +66,8 @@
 
 .update-copy strong {
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 700;
+  letter-spacing: -0.1px;
   line-height: 1.2;
 }
 
@@ -80,7 +81,7 @@
 }
 
 .update-copy small {
-  color: rgba(var(--fg-rgb), 0.52);
+  color: rgba(var(--fg-rgb), 0.62);
   font-size: 10px;
   line-height: 1.2;
 }
@@ -99,7 +100,7 @@
   min-height: 30px;
   padding: 0 10px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 11px;
   font: inherit;
   font-size: 10px;
   font-weight: 700;
@@ -118,8 +119,8 @@
 }
 
 .update-primary {
-  background: rgb(var(--accent));
-  color: #11131b;
+  background: var(--fg);
+  color: var(--bg);
 }
 
 .update-primary:hover:not(:disabled) {

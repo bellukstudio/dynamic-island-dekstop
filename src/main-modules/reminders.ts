@@ -317,11 +317,14 @@ export function register(ctx: Record<string, any>): void {
         const notesExpanded = ctx.notch.classList.contains("notes-expanded");
         const currencyExpanded = ctx.names[ctx.page] === "currency";
         const ramadanExpanded = ctx.names[ctx.page] === "prayer" && ctx.notch.classList.contains("ramadan-enabled");
-        const width = (currencyExpanded || ramadanExpanded) ? 780 : ctx.BASE_SIZES.hub[0];
+        const mediaExpanded = ctx.names[ctx.page] === "media";
+        const prompterExpanded = ctx.names[ctx.page] === "prompter";
+        const translateExpanded = ctx.names[ctx.page] === "translate";
+        const width = (currencyExpanded || ramadanExpanded) ? 780 : (mediaExpanded || prompterExpanded || translateExpanded) ? 760 : ctx.BASE_SIZES.hub[0];
         const weeklyExpanded = reminderExpanded && ctx.notch.classList.contains("reminder-weekly");
-        const height = ramadanExpanded ? 540 : reminderExpanded ? (weeklyExpanded ? 270 : 230) : notesExpanded ? 300 : currencyExpanded ? 520 : ctx.BASE_SIZES.hub[1];
-        const hitWidth = (currencyExpanded || ramadanExpanded) ? 770 : ctx.BASE_HIT.hub[0];
-        const hitHeight = ramadanExpanded ? 580 : reminderExpanded ? (weeklyExpanded ? 282 : 242) : notesExpanded ? 330 : currencyExpanded ? 560 : ctx.BASE_HIT.hub[1];
+        const height = ramadanExpanded ? 540 : reminderExpanded ? (weeklyExpanded ? 270 : 230) : notesExpanded ? 300 : currencyExpanded ? 520 : translateExpanded ? 260 : prompterExpanded ? 240 : ctx.BASE_SIZES.hub[1];
+        const hitWidth = (currencyExpanded || ramadanExpanded) ? 770 : (mediaExpanded || prompterExpanded || translateExpanded) ? 740 : ctx.BASE_HIT.hub[0];
+        const hitHeight = ramadanExpanded ? 580 : reminderExpanded ? (weeklyExpanded ? 282 : 242) : notesExpanded ? 330 : currencyExpanded ? 560 : translateExpanded ? 278 : prompterExpanded ? 258 : ctx.BASE_HIT.hub[1];
         // Jendela PiP yang menempel di bawah panel media: panel membesar memuat slotnya.
         const pipExtra = ctx.pipExtra?.() ?? 0;
         ctx.pipFreezeMedia?.(pipExtra > 0); // harus sebelum --hub-h berubah

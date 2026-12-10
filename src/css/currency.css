@@ -65,6 +65,11 @@
 #cu-expand:hover { background: rgba(var(--fg-rgb), .12); border-color: rgba(var(--fg-rgb), .24); }
 #cu-refresh:active,
 #cu-expand:active { transform: scale(.96); }
+#cu-refresh:focus-visible,
+#cu-expand:focus-visible,
+.cu-quick button:focus-visible,
+.cu-fx-row:focus-visible,
+.cu-fx-ranges button:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
 
 .cu-body-grid {
   display: grid;
@@ -249,11 +254,11 @@
 .cu-stock-status { display: flex; align-items: flex-start; gap: 7px; margin-top: auto; padding-top: 9px; border-top: 1px solid rgba(var(--fg-rgb), .075); }
 .cu-stock-status::before { content: "i"; display: grid; place-items: center; flex: 0 0 14px; width: 14px; height: 14px; border: 1px solid rgba(var(--fg-rgb), .24); border-radius: 50%; font-size: 9px; font-weight: 800; }
 
-/* Lebar ekstra tersedia untuk semua kontrol navigasi, termasuk saat seluruh halaman aktif. */
+/* Navigasi Currency tetap ikon-saja agar label tab tidak memenuhi bilah. */
 #notch[data-view="hub"].currency-expanded .nv-list { gap: 4px; }
 #notch[data-view="hub"].currency-expanded .nv-list .nv { width: 30px; flex-basis: 30px; }
-#notch[data-view="hub"].currency-expanded .nv-list .nv.active { width: auto; flex-basis: auto; min-width: 88px; padding: 0 11px; gap: 7px; }
-#notch[data-view="hub"].currency-expanded .nv-list .nv.active span { display: block !important; }
+#notch[data-view="hub"].currency-expanded .nv-list .nv.active { width: 30px; flex-basis: 30px; min-width: 30px; padding: 0 7px; gap: 0; }
+#notch[data-view="hub"].currency-expanded .nv-list .nv.active span { display: none !important; }
 
 @media (max-width: 680px) {
   .p-currency { padding: 12px; gap: 10px; }
@@ -383,7 +388,7 @@
   transition: background .15s ease, color .15s ease;
 }
 .cu-fx-ranges button:hover { color: var(--fg); }
-.cu-fx-ranges button.on { background: rgba(var(--accent), .32); color: var(--fg); }
+.cu-fx-ranges button.on { background: var(--fg); color: var(--bg); }
 
 .cu-fx-chart { position: relative; flex: 1 1 auto; min-width: 0; min-height: 120px; }
 .cu-fx-svg { display: block; overflow: visible; }

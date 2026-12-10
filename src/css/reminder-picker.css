@@ -78,8 +78,8 @@
 }
 
 .p-reminder .rm-pick .pk-repeat-mode option {
-  background: #17171b;
-  color: #fff;
+  background: var(--bg, #17171b);
+  color: var(--fg, #fff);
 }
 
 /* Tombol Atur dan batal berada satu baris dengan frekuensi pengulangan. */
@@ -357,7 +357,7 @@
   height: 30px;
   padding: 0;
   border: 1px solid rgba(var(--fg-rgb), 0.1);
-  border-radius: 9px;
+  border-radius: 11px;
   outline: none;
   background: rgba(var(--fg-rgb), 0.08);
   color: rgba(var(--fg-rgb), 0.7);
@@ -369,13 +369,18 @@
 }
 
 .p-reminder .rm-pick .pk-days button.on {
-  border-color: rgba(var(--accent), 0.8);
-  background: rgba(var(--accent), 0.85);
-  color: #fff;
+  border-color: transparent;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.p-reminder .rm-pick .pk-days button:hover:not(.on) {
+  background: rgba(var(--fg-rgb), 0.14);
 }
 
 .p-reminder .rm-pick .pk-days button:focus-visible {
-  box-shadow: 0 0 0 2px rgba(var(--accent), 0.3);
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
 }
 
 .p-reminder .rm-pick .pk-days.invalid button:not(.on) {

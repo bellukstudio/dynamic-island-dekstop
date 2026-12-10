@@ -63,23 +63,31 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 28px;
-  min-width: 28px;
-  padding: 0 6px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 7px;
   border-radius: 99px;
-  color: rgba(var(--fg-rgb), 0.6);
+  color: rgba(var(--fg-rgb), 0.55);
   cursor: pointer;
   transition:
     background 0.2s,
     color 0.2s,
-    padding 0.2s;
+    padding 0.2s,
+    transform 0.15s;
+}
+.nv:active {
+  transform: scale(0.94);
+}
+.nv:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
 }
 .nv svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -91,11 +99,12 @@
 }
 .nv:hover {
   color: var(--fg);
+  background: rgba(var(--fg-rgb), 0.08);
 }
 .nv.active {
-  background: rgba(var(--fg-rgb), 0.14);
-  color: var(--fg);
-  padding: 0 12px 0 10px;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0 13px 0 10px;
 }
 .nv.active span {
   display: block;
@@ -106,15 +115,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
-  color: rgba(var(--fg-rgb), 0.6);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(var(--fg-rgb), 0.5);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .nv-right b {
   color: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
+  letter-spacing: -0.2px;
 }
 
 /* ---------- bilah posisi terpadu (drag move + pusatkan) ---------- */
@@ -219,6 +230,30 @@
   color: rgb(var(--accent, 120, 140, 255));
   font-weight: 650;
   box-shadow: 0 0 8px rgba(var(--accent, 120, 140, 255), 0.35);
+}
+
+/* Permukaan kartu bersama untuk halaman hub selain player media. */
+#notch[data-view="hub"] .hub-nav {
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.08);
+}
+#notch:not([data-view="hub"]) .l-hub {
+  transition: visibility 0s;
+}
+#notch[data-view="hub"] .page:not(.p-media) {
+  border: 1px solid rgba(var(--fg-rgb), 0.08);
+  border-radius: 15px;
+  background:
+    radial-gradient(
+      100% 150% at 0% 0%,
+      rgba(var(--accent), 0.035),
+      transparent 72%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(var(--fg-rgb), 0.035),
+      rgba(var(--fg-rgb), 0.012)
+    );
+  box-shadow: inset 0 1px 0 rgba(var(--fg-rgb), 0.04);
 }
 #notch.is-custom-pos + .pos-bar .pos-reset:hover,
 #shell.is-custom-pos .pos-reset:hover {

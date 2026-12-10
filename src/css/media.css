@@ -55,18 +55,83 @@
 
 /* ---------- halaman media ---------- */
 .p-media {
-  padding: 12px 30px 24px 16px;
-  gap: 14px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 12px;
+  padding: 12px 20px 24px 16px;
+}
+.m-player {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  gap: 12px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid rgba(var(--fg-rgb), 0.08);
+  border-radius: 14px;
+  background: rgba(var(--fg-rgb), 0.045);
 }
 #art {
-  width: 90px;
-  height: 90px;
-  border-radius: 18px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
   object-fit: cover;
   flex-shrink: 0;
   background: linear-gradient(135deg, #333, #111);
   box-shadow: 0 10px 24px -8px rgba(var(--accent), 0.8);
   pointer-events: none;
+}
+.m-lyrics-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 4px 0 2px 14px;
+  box-sizing: border-box;
+  border-left: 1px solid rgba(var(--fg-rgb), 0.14);
+}
+.m-lyrics-heading {
+  flex: none;
+  padding: 0 4px 5px;
+  color: rgba(var(--fg-rgb), 0.48);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.m-lyrics-pane .ly-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.m-lyrics-pane #ly-lines {
+  padding: 22px 4px;
+}
+.m-lyrics-pane .ly-l {
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.m-lyrics-pane .ly-l.cur {
+  color: rgb(var(--accent));
+  transform: none;
+  text-shadow: 0 0 14px rgba(var(--accent), 0.28);
+}
+.m-lyrics-pane #ly-lines.plain .ly-l {
+  font-size: 12px;
+}
+.m-lyrics-pane .ly-msg {
+  padding: 18px 4px;
+  font-size: 11px;
+}
+.m-lyrics-pane .ly-note {
+  font-size: 9px;
+}
+.p-media.lyrics-disabled {
+  grid-template-columns: minmax(0, 1fr);
+}
+.p-media.lyrics-disabled .m-lyrics-pane {
+  display: none;
 }
 .m-body {
   flex: 1;
@@ -88,7 +153,8 @@
   min-width: 0;
 }
 #m-title {
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: -0.2px;
   font-size: 15px;
   line-height: 1.25;
   white-space: nowrap;
@@ -131,16 +197,18 @@
 .m-time .bar.seeking {
   transform: scaleY(1.6);
 }
+.m-time .bar:hover #m-progress,
+.m-time .bar.seeking #m-progress {
+  background: rgb(var(--accent));
+}
 #m-progress {
   height: 100%;
   width: 0;
   border-radius: 4px;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--accent), 0.6),
-    rgb(var(--accent))
-  );
-  transition: width 1s linear;
+  background: rgba(var(--fg-rgb), 0.92);
+  transition:
+    width 1s linear,
+    background 0.15s;
   position: relative;
 }
 /* kenop di ujung progress, muncul saat di-hover / digeser */
@@ -152,7 +220,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgb(var(--accent));
+  background: var(--fg);
   transform: translateY(-50%) scale(0);
   transition: transform 0.15s ease;
 }

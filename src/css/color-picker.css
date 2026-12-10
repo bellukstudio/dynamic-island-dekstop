@@ -8,9 +8,9 @@
   width: min(340px, calc(100vw - 24px));
   padding: 14px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
+  border-radius: 20px;
   color: #f7f8fc;
-  background: rgba(24, 27, 36, 0.97);
+  background: rgba(18, 20, 28, 0.97);
   box-shadow: 0 14px 42px rgba(0, 0, 0, 0.38);
   font:
     12px/1.45 Inter,
@@ -42,7 +42,7 @@
   border: 0;
   padding: 0 4px;
   background: transparent;
-  color: #aeb5c5;
+  color: #c3c9d8;
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -50,7 +50,7 @@
 
 #notch-color-picker .cp-desc {
   margin: 5px 0 12px;
-  color: #aeb5c5;
+  color: #c3c9d8;
 }
 
 #notch-color-picker .cp-actions {
@@ -61,8 +61,8 @@
 
 #notch-color-picker button.cp-action {
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 9px;
-  padding: 8px 11px;
+  border-radius: 11px;
+  padding: 8px 12px;
   color: #f7f8fc;
   background: #303747;
   font:
@@ -73,9 +73,16 @@
 }
 
 #notch-color-picker button.cp-primary {
-  border-color: #7185ff;
-  background: #7185ff;
-  color: #fff;
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+#notch-color-picker button:focus-visible {
+  outline: 2px solid #7185ff;
+  outline-offset: 2px;
+}
+#notch-color-picker button.cp-action:active {
+  transform: scale(0.96);
 }
 
 #notch-color-picker button:disabled {
@@ -95,7 +102,7 @@
   height: 34px;
   flex: 0 0 34px;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 9px;
+  border-radius: 11px;
   background: #777;
 }
 
@@ -114,7 +121,7 @@
 
 #notch-color-picker .cp-status {
   margin-top: 3px;
-  color: #aeb5c5;
+  color: #c3c9d8;
   font-size: 11px;
 }
 

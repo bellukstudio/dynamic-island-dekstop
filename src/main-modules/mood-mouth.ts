@@ -31,14 +31,10 @@ const CSS = `
 #notch:not(.adhan-reciting)[data-view="bottomIdle"] .mood-mouth {
   opacity: 1;
 }
-/* bubble di samping layar (edgeIdle) jauh lebih tinggi (80px) daripada di bawah layar
-   (bottomIdle, 44px) -> jarak ke tepi bawah perlu disetel per bentuk supaya tetap pas
-   jadi "dagu", tidak mengambang di tengah atau malah kepotong lengkungan bawah pil.
-   Nilai dibuat sekecil mungkin (mepet tepi bawah) supaya tidak pernah tertutup mata:
-   mata termuncul (mood "love", tinggi 19px) baru turun sampai ~31.5px (bottomIdle) /
-   ~49.5px (edgeIdle) dari atas layer — mulut dipastikan mulai di bawah itu. */
+/* Ukuran bubble idle samping (60x80) dan bawah (80x60) saling terputar.
+   Atur dagu dekat tepi bawah dan tetap di bawah mata pada kedua orientasi. */
 #notch[data-view="edgeIdle"] .mood-mouth { bottom: 10px; }
-#notch[data-view="bottomIdle"] .mood-mouth { bottom: 3px; }
+#notch[data-view="bottomIdle"] .mood-mouth { bottom: 10px; }
 
 /* senyum: sudut bawah saja dibulatkan -> melengkung seperti "u" (trik sama dengan mata happy) */
 .eyes[data-mood="happy"] ~ .mood-mouth {

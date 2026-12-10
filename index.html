@@ -50,6 +50,8 @@
   <link rel="stylesheet" href="/src/css/prayer.css" />
   <link rel="stylesheet" href="/src/css/prayer-alert.css" />
   <link rel="stylesheet" href="/src/css/currency.css" />
+  <link rel="stylesheet" href="/src/css/translate.css" />
+  <link rel="stylesheet" href="/src/css/prompter.css" />
   <link rel="stylesheet" href="/src/css/update-banner.css" />
   <link rel="stylesheet" href="/src/css/orb-drag.css" />
   <link rel="stylesheet" href="/src/css/ramadan.css" />
@@ -66,7 +68,7 @@
         const defaults = [
           "media", "clock", "weather", "battery", "timer", "quick", "tools",
           "stats", "reminder", "notes", "clipboard", "shelf", "lyrics",
-          "privacy", "prayer", "currency"
+          "privacy", "prayer", "currency", "translate", "prompter"
         ];
         const pages = Array.isArray(existing.pages) ? [...existing.pages] : defaults;
 
@@ -91,7 +93,11 @@
     import {
       initCurrencyPage
     } from "/src/main-modules/currency.ts";
+    import { initTranslatePage } from "/src/main-modules/translate.ts";
+    import { initPrompterPage } from "/src/main-modules/prompter.ts";
     initCurrencyPage();
+    initTranslatePage();
+    initPrompterPage();
   </script>
 </head>
 
@@ -147,50 +153,53 @@
             <div class="track" id="track">
               <!-- Halaman: media -->
               <div class="page p-media" data-page="media">
-                <img id="art" alt="" />
-                <div class="m-body">
-                  <div class="m-top">
-                    <div class="m-text">
-                      <div id="m-title">-</div>
-                      <div id="m-artist"></div>
+                <div class="m-player">
+                  <img id="art" alt="" />
+                  <div class="m-body">
+                    <div class="m-top">
+                      <div class="m-text">
+                        <div id="m-title">-</div>
+                        <div id="m-artist"></div>
+                      </div>
+                      <div class="bars"><i></i><i></i><i></i><i></i></div>
                     </div>
-                    <div class="bars"><i></i><i></i><i></i><i></i></div>
-                  </div>
 
-                  <div class="m-time">
-                    <span id="t-pos">0:00</span>
-                    <div class="bar">
-                      <div id="m-progress"></div>
+                    <div class="m-time">
+                      <span id="t-pos">0:00</span>
+                      <div class="bar">
+                        <div id="m-progress"></div>
+                      </div>
+                      <span id="t-len">0:00</span>
                     </div>
-                    <span id="t-len">0:00</span>
-                  </div>
 
-                  <div class="btns">
-                    <button id="m-prev" aria-label="Sebelumnya">
-                      <svg viewBox="0 0 24 24">
-                        <path d="M6 6h2v12H6zM9.5 12 18 6v12z" />
-                      </svg>
-                    </button>
-                    <button id="m-toggle" class="main" aria-label="Putar/Jeda">
-                      <svg class="i-play" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
-                      <svg class="i-pause" viewBox="0 0 24 24">
-                        <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
-                      </svg>
-                    </button>
-                    <button id="m-next" aria-label="Berikutnya">
-                      <svg viewBox="0 0 24 24">
-                        <path d="M16 6h2v12h-2zM14.5 12 6 6v12z" />
-                      </svg>
-                    </button>
-                    <button id="m-lyrics" class="off" aria-label="Lirik">
-                      <svg viewBox="0 0 24 24">
-                        <path d="M4 6h16M4 12h10M4 18h13" />
-                      </svg>
-                    </button>
+                    <div class="btns">
+                      <button id="m-prev" aria-label="Sebelumnya">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M6 6h2v12H6zM9.5 12 18 6v12z" />
+                        </svg>
+                      </button>
+                      <button id="m-toggle" class="main" aria-label="Putar/Jeda">
+                        <svg class="i-play" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <svg class="i-pause" viewBox="0 0 24 24">
+                          <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+                        </svg>
+                      </button>
+                      <button id="m-next" aria-label="Berikutnya">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M16 6h2v12h-2zM14.5 12 6 6v12z" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
+                <section class="m-lyrics-pane" aria-label="Lirik lagu">
+                  <div class="m-lyrics-heading">LIRIK LAGU</div>
+                  <div class="ly-scroll" id="ly-scroll">
+                    <div id="ly-lines"></div>
+                  </div>
+                </section>
               </div>
 
               <!-- Halaman: jam (jam besar di kiri, tanggal di kanan; klik = kalender) -->
@@ -644,6 +653,79 @@
                   </div>
                 </section>
               </div>
+              <div class="page p-translate" data-page="translate" data-provider="google" aria-label="Terjemahkan teks">
+                <header class="tr-head">
+                  <div class="tr-title">
+                    <strong>Terjemahkan</strong>
+                    <span id="tr-provider-note" class="tr-badge">Google Translate</span>
+                  </div>
+                  <div class="tr-head-actions">
+                    <button type="button" id="tr-clear" class="tr-action tr-ghost" title="Bersihkan teks" disabled>Bersihkan</button>
+                    <button type="button" id="tr-copy" class="tr-action tr-ghost" title="Salin hasil terjemahan" disabled>Salin</button>
+                    <button type="button" id="tr-load" class="tr-action">Muat bahasa</button>
+                    <button type="button" id="tr-settings-toggle" class="tr-action tr-icon-btn" aria-expanded="false" aria-label="Pengaturan provider" title="Provider & pengaturan">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                      </svg>
+                    </button>
+                  </div>
+                </header>
+                <div id="tr-settings-panel" class="tr-settings" hidden>
+                  <div class="tr-settings-fields">
+                    <label>Provider
+                      <select id="tr-provider" aria-label="Provider terjemahan">
+                        <option value="google">Google Translate (Gratis)</option>
+                        <option value="libre">LibreTranslate (Custom)</option>
+                      </select>
+                    </label>
+                    <label class="tr-libre-only">Endpoint
+                      <input id="tr-endpoint" type="url" value="https://libretranslate.com" spellcheck="false" aria-label="Endpoint LibreTranslate" />
+                    </label>
+                    <label class="tr-libre-only">API key (opsional; tidak disimpan)
+                      <input id="tr-api-key" type="password" autocomplete="off" spellcheck="false" aria-label="API key LibreTranslate" />
+                    </label>
+                  </div>
+                </div>
+                <div class="tr-controls">
+                  <select id="tr-source" aria-label="Bahasa asal">
+                    <option value="auto">Deteksi otomatis</option>
+                  </select>
+                  <button type="button" id="tr-swap" class="tr-swap" aria-label="Tukar bahasa" title="Tukar bahasa">⇄</button>
+                  <select id="tr-target" aria-label="Bahasa tujuan">
+                    <option value="en">English (en)</option>
+                  </select>
+                  <button type="button" id="tr-submit" class="tr-action tr-primary">Terjemahkan</button>
+                </div>
+                <div class="tr-workspace">
+                  <textarea id="tr-input" maxlength="5000" placeholder="Tulis atau tempel teks di sini… (Ctrl+Enter)" aria-label="Teks yang akan diterjemahkan"></textarea>
+                  <div id="tr-output" class="tr-output is-empty" role="status" aria-live="polite">Hasil terjemahan akan muncul di sini.</div>
+                </div>
+                <div id="tr-status" class="tr-status" role="status" aria-live="polite">Siap menerjemahkan.</div>
+              </div>
+              <div class="page p-prompter" data-page="prompter" data-mode="play" aria-label="Teleprompter">
+                <div class="tp-input-wrap">
+                  <div class="tp-setup-head">
+                    <label for="tp-input">Setup teks prompter</label>
+                    <button type="button" id="tp-done" class="tp-primary">Selesai</button>
+                  </div>
+                  <textarea id="tp-input" maxlength="12000" placeholder="Tempel atau tulis teks yang ingin dibaca…"></textarea>
+                </div>
+                <div class="tp-preview-column">
+                  <div class="tp-controls">
+                    <button type="button" id="tp-toggle" class="tp-primary">Mulai</button>
+                    <button type="button" id="tp-reset">Ulang</button>
+                    <div class="tp-speed-wrap">
+                      <label for="tp-speed">Kecepatan <b id="tp-speed-value">40 px/dtk</b></label>
+                      <input id="tp-speed" type="range" min="10" max="120" step="5" value="40" aria-label="Kecepatan gulir" />
+                    </div>
+                    <button type="button" id="tp-edit">Atur teks</button>
+                  </div>
+                  <div id="tp-view" class="tp-view" tabindex="0" aria-label="Pratinjau teks berjalan">
+                    <div id="tp-copy" class="tp-copy"></div>
+                  </div>
+                </div>
+              </div>
             </div>
             <!-- /#track -->
 
@@ -671,28 +753,9 @@
           </div>
         </div>
 
-        <!-- Lirik: tampilan diperluas dari halaman media -->
-        <div class="layer l-lyr">
-          <div class="ly-top">
-            <img id="ly-art" alt="" />
-            <div class="ly-meta">
-              <div id="ly-title">-</div>
-              <div id="ly-artist"></div>
-            </div>
-            <button id="ly-back" aria-label="Kembali">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 15l6-6 6 6" />
-              </svg>
-            </button>
-          </div>
-          <div class="ly-scroll" id="ly-scroll">
-            <div id="ly-lines"></div>
-          </div>
-        </div>
-
         <!--
             Kalender: tampilan diperluas dari halaman jam.
-            HARUS anak langsung #notch (sejajar .l-lyr), BUKAN di dalam #track / .l-hub:
+            HARUS anak langsung #notch (sejajar .l-hub), BUKAN di dalam #track:
             .l-hub transparan saat tampilan "cal", sehingga apa pun di dalamnya ikut tak terlihat.
           -->
         <div class="layer l-cal">

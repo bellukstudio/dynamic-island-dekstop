@@ -114,14 +114,21 @@ export function init(ctx: Record<string, any>): void {
     ctx.isBottomTy = (ty: number) => ty >= ctx.BOTTOM_TY / 2;
     ctx.clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
     ctx.WIN_BASE = [600, 336];
+    ctx.MEDIA_WIN_BASE = [800, 336];
     ctx.CURRENCY_WIN_BASE = [800, 620];
+    ctx.isMediaPage = () => ctx.names[ctx.page] === "media";
+    ctx.isPrompterPage = () => ctx.names[ctx.page] === "prompter";
+    ctx.isTranslatePage = () => ctx.names[ctx.page] === "translate";
     ctx.isCurrencyHub = (view = ctx.notch.dataset.view ?? "idle") => view === "hub" && ctx.names[ctx.page] === "currency";
     ctx.isRamadanHub = (view = ctx.notch.dataset.view ?? "idle") => view === "hub" && ctx.names[ctx.page] === "prayer" && ctx.notch.classList.contains("ramadan-enabled");
     ctx.winLogical = (view = ctx.notch.dataset.view ?? "idle"): [
         number,
         number
     ] => {
-        let [w, h] = (ctx.isCurrencyHub(view) || ctx.isRamadanHub(view)) ? ctx.CURRENCY_WIN_BASE : ctx.WIN_BASE;
+        // Keep the wider native window while Media, Prompter, or Translate is selected to avoid recentering on hub collapse.
+        let [w, h] = (ctx.isCurrencyHub(view) || ctx.isRamadanHub(view))
+            ? ctx.CURRENCY_WIN_BASE
+            : (ctx.isMediaPage() || ctx.isPrompterPage() || ctx.isTranslatePage()) ? ctx.MEDIA_WIN_BASE : ctx.WIN_BASE;
         // Panel media yang memuat jendela PiP lebih tinggi dari ukuran jendela biasa.
         const pip = view === "hub" ? (ctx.pipExtra?.() ?? 0) : 0;
         if (pip > 0)

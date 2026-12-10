@@ -23,7 +23,7 @@
   min-height: 78px;
   padding: 10px 14px;
   box-sizing: border-box;
-  border-radius: 12px;
+  border-radius: 11px;
   font-size: 14px;
   line-height: 1.45;
   resize: none;
@@ -51,7 +51,11 @@
   height: auto;
   min-height: 0;
   flex: none;
-  border-radius: 10px;
+  border-radius: 11px;
+}
+.p-note .nt-add > button:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
 }
 .p-note .nt-add #nt-add-btn {
   grid-row: 1;

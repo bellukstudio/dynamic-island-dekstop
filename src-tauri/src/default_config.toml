@@ -1,6 +1,6 @@
 scale = 1.0              # 1.0 = normal, 0.8 = 80% (0.5 - 1.5)
 hide_fullscreen = true   # sembunyikan notch saat game/video fullscreen
-pages = ["media", "weather", "battery", "timer", "quick", "tools", "stats", "clipboard"]
+pages = ["media", "weather", "battery", "timer", "quick", "tools", "stats", "clipboard", "translate", "prompter"]
 
 [weather]
 lat = -6.9175

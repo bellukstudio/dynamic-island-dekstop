@@ -143,6 +143,10 @@ export function initNudge(h: NudgeHooks) {
     listen<Partial<NudgeCfg>>("nudge-test", (e) => fire(clean(e.payload), 0, false));
     // tes cepat dari keyboard (seperti tombol demo lain di main.ts)
     document.addEventListener("keydown", (e) => {
+        const target = e.target as HTMLElement | null;
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+            return;
+        }
         if (e.key.toLowerCase() === "n" && !e.ctrlKey && !e.metaKey && !e.altKey) fire(cfg, 0, false);
     });
 }

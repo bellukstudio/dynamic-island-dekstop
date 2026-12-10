@@ -489,10 +489,15 @@ pub fn run() {
             unsafe {
                 std::env::set_var(
                     "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
-                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider \
+                     --js-flags=--max-old-space-size=128 \
+                     --disk-cache-size=10485760 \
+                     --media-cache-size=10485760 \
                      --autoplay-policy=no-user-gesture-required \
                      --disable-background-networking \
                      --disable-component-update \
+                     --disable-default-apps \
+                     --disable-extensions \
                      --disable-domain-reliability \
                      --disable-breakpad \
                      --no-pings",

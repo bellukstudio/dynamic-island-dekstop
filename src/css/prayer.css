@@ -21,7 +21,8 @@
 }
 #pr-name {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: -0.1px;
   color: rgb(var(--accent));
   opacity: 0.95;
 }
@@ -32,9 +33,10 @@
   margin-top: 2px;
 }
 #pr-count {
-  font-size: 27px;
+  font-size: 28px;
   line-height: 1;
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -89,13 +91,24 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 8px;
+  border-radius: 50%;
   background: rgba(var(--fg-rgb), 0.08);
   cursor: pointer;
-  transition: background 0.15s;
+  transition:
+    background 0.15s,
+    transform 0.15s;
 }
 #pr-refresh:hover {
-  background: rgba(var(--fg-rgb), 0.18);
+  background: rgba(var(--fg-rgb), 0.16);
+}
+#pr-refresh:active {
+  transform: scale(0.92);
+}
+#pr-refresh:focus-visible,
+.pr-seg button:focus-visible,
+#pr-remind:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
 }
 #pr-refresh svg {
   width: 13px;
@@ -185,7 +198,7 @@
   font-variant-numeric: tabular-nums;
 }
 .pr-col.past {
-  opacity: 0.35;
+  opacity: 0.45;
 }
 .pr-col.next {
   opacity: 1;
@@ -226,7 +239,8 @@
   opacity: 1;
 }
 .pr-seg button.on {
-  background: rgba(var(--fg-rgb), 0.2);
+  background: var(--fg);
+  color: var(--bg);
   opacity: 1;
 }
 

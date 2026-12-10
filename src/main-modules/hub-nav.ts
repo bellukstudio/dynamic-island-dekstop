@@ -14,6 +14,8 @@ const NAV: Record<string, [string, string]> = {
     clipboard: ["Clipboard", `<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/>`],
     shelf: ["Shelf", `<path d="M3 8l2-4h14l2 4M3 8v12h18V8M3 8h18M9 12h6"/>`],
     currency: ["Currency", `<path d="M12 3v18M17 7.5c0-1.4-2.2-2.5-5-2.5S7 6.1 7 7.5 9.2 10 12 10s5 1.1 5 2.5S14.8 15 12 15s-5-1.1-5-2.5"/>`],
+    translate: ["Terjemahan", `<path d="M4 5h12M10 3v2m-5 3c1.2 3.2 3.5 5.7 6.8 7.1M14 8c-1.6 3.5-4.1 6.2-7.5 8M14 20l3.3-8 3.3 8m-5.3-2h4"/>`],
+    prompter: ["Prompter", `<path d="M5 4h14M5 8h14M5 12h10M5 16h10M5 20h14"/>`],
     prayer: [
         "Jadwal Shalat",
         `<path d="M3 21h18M5 21V11l7-6 7 6v10M9 21v-6h6v6"/> 

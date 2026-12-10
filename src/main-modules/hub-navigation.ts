@@ -118,7 +118,22 @@ export function init(ctx: Record<string, any>): void {
   window.addEventListener("pointercancel", ctx.endDrag);
   ctx.pagesEl.addEventListener("click", (e) => { if (ctx.moved)
       e.stopPropagation(); }, true);
-  ctx.wheelLock = false;
+  // Klik tanggal di halaman jam -> buka kalender penuh (view "cal"); tombol kembali -> halaman jam.
+  document.getElementById("ck-date")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (ctx.override === "rem")
+          return; // pengingat aktif tidak boleh tertimpa
+      ctx.goToday?.();
+      ctx.hubByHover = true;
+      ctx.closeAt = 0;
+      ctx.expand("cal", 0);
+  });
+  document.getElementById("cal-back")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ctx.openHub(ctx.pageOf("clock"));
+  });
   ctx.notch.addEventListener("wheel", (e) => {
       if (ctx.notch.dataset.view !== "hub")
           return;
@@ -154,11 +169,6 @@ export function init(ctx: Record<string, any>): void {
               return;
           }
       }
-      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(d) < 10 || ctx.wheelLock)
-          return;
-      ctx.wheelLock = true;
-      setTimeout(() => { ctx.wheelLock = false; }, 350);
-      ctx.setPage(ctx.page + (d > 0 ? 1 : -1));
+      // Scroll hanya menggulir konten; perpindahan halaman dilakukan lewat navigasi hub.
   }, { passive: true });
 }

@@ -82,7 +82,7 @@ export function register(ctx: Record<string, any>): void {
 export function init(ctx: Record<string, any>): void {
   ctx.FALLBACK = {
       scale: 1,
-      pages: ["media", "clock", "weather", "battery", "timer", "quick", "tools", "stats", "reminder", "notes", "clipboard", "shelf", "lyrics", "privacy", "prayer"],
+      pages: ["media", "clock", "weather", "battery", "timer", "quick", "tools", "stats", "reminder", "notes", "clipboard", "shelf", "lyrics", "privacy", "prayer", "translate", "prompter"],
       timing: { hub_auto_ms: 4000, card_ms: 3500, hud_ms: 1500, hover_open_ms: 150, hover_close_ms: 450, sleep_after_s: 60 },
       pomodoro: { focus_min: 25, break_min: 5, long_break_min: 15, rounds: 4 },
       appearance: { theme: "auto", background: "#000000", text: "", dark_bg: "#000000", light_bg: "#f5f5f7", accent: "", default_mood: "normal", eye_theme: "aurora", notch_theme: "default" },
@@ -140,7 +140,7 @@ export function init(ctx: Record<string, any>): void {
       compactLyrics: [360, 40],
       edgeIdle: [80, 80],
       edgeMedia: [80, 120],
-      bottomIdle: [100, 44],
+      bottomIdle: [100, 60],
       bottomMedia: [140, 60],
       hub: [580, 202],
       bt: [360, 80],
@@ -151,7 +151,7 @@ export function init(ctx: Record<string, any>): void {
       update: [460, 104],
       lyr: [420, 230],
       clock: [240, 28],
-      cal: [420, 336],
+      cal: [560, 336],
   };
   ctx.BASE_HIT = {
       idle: [130, 24],
@@ -159,7 +159,7 @@ export function init(ctx: Record<string, any>): void {
       compactLyrics: [340, 34],
       edgeIdle: [60, 80],
       edgeMedia: [60, 120],
-      bottomIdle: [80, 44],
+      bottomIdle: [80, 60],
       update: [460, 104],
       bottomMedia: [120, 60],
       hub: [560, 242], // mencakup tombol pusatkan yang mengambang di bawah hub
@@ -170,7 +170,7 @@ export function init(ctx: Record<string, any>): void {
       hud: [300, 52],
       lyr: [400, 268], // mencakup tombol pusatkan di bawah
       clock: [220, 24],
-      cal: [400, 360],
+      cal: [540, 360],
   };
   ctx.scaleMap = (m: Record<string, [
       number,

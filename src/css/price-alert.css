@@ -53,7 +53,7 @@
   gap: 9px;
   padding: 13px 14px;
   border: 1px solid rgba(var(--fg-rgb), .16);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--bg);
   box-shadow: 0 10px 34px rgba(0, 0, 0, .45);
   color: var(--fg);
@@ -63,17 +63,17 @@
 
 .pa-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; }
 .pa-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pa-title strong { font-size: 14px; font-weight: 760; line-height: 1.2; }
-.pa-title small { color: rgba(var(--fg-rgb), .55); font-size: 10px; line-height: 1.3; }
+.pa-title strong { font-size: 14px; font-weight: 700; letter-spacing: -.1px; line-height: 1.2; }
+.pa-title small { color: rgba(var(--fg-rgb), .62); font-size: 10px; line-height: 1.3; }
 
 .pa-form { display: flex; gap: 7px; flex: 0 0 auto; }
 .pa-form select,
 .pa-form input {
   box-sizing: border-box;
   height: 32px;
-  padding: 0 9px;
+  padding: 0 10px;
   border: 1px solid rgba(var(--fg-rgb), .16);
-  border-radius: 9px;
+  border-radius: 11px;
   background: rgba(var(--fg-rgb), .07);
   color: var(--fg);
   color-scheme: dark;
@@ -97,9 +97,9 @@
   height: 32px;
   padding: 0 14px;
   border: 0;
-  border-radius: 9px;
-  background: rgb(var(--accent));
-  color: #11131b;
+  border-radius: 11px;
+  background: var(--fg);
+  color: var(--bg);
   font: inherit;
   font-size: 11px;
   font-weight: 750;
@@ -138,7 +138,7 @@
   height: 26px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 50%;
   background: rgba(var(--fg-rgb), .07);
   color: inherit;
   font: inherit;

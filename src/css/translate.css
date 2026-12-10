@@ -1,0 +1,324 @@
+.p-translate {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 0;
+  padding: 11px 16px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--fg);
+}
+
+.p-translate::-webkit-scrollbar,
+.tr-workspace textarea::-webkit-scrollbar,
+.tr-output::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+
+.p-translate::-webkit-scrollbar-track,
+.tr-workspace textarea::-webkit-scrollbar-track,
+.tr-output::-webkit-scrollbar-track {
+  margin: 4px 0;
+  border-radius: 99px;
+  background: rgba(var(--fg-rgb), 0.04);
+}
+
+.p-translate::-webkit-scrollbar-thumb,
+.tr-workspace textarea::-webkit-scrollbar-thumb,
+.tr-output::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: rgba(var(--fg-rgb), 0.22) padding-box;
+}
+
+.p-translate::-webkit-scrollbar-thumb:hover,
+.tr-workspace textarea::-webkit-scrollbar-thumb:hover,
+.tr-output::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent), 0.75) padding-box;
+}
+
+.p-translate::-webkit-scrollbar-corner,
+.tr-workspace textarea::-webkit-scrollbar-corner,
+.tr-output::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.p-translate::-webkit-scrollbar-button,
+.tr-workspace textarea::-webkit-scrollbar-button,
+.tr-output::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.tr-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tr-title {
+  display: flex;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+.tr-head strong {
+  font-size: 13px;
+  font-weight: 720;
+}
+
+.tr-badge {
+  padding: 2px 8px;
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
+  border-radius: 99px;
+  background: rgba(var(--fg-rgb), 0.05);
+  color: rgba(var(--fg-rgb), 0.65);
+  font-size: 9.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tr-head-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.tr-status {
+  color: rgba(var(--fg-rgb), 0.55);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tr-action,
+.tr-swap {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(var(--fg-rgb), 0.13);
+  border-radius: 8px;
+  background: rgba(var(--fg-rgb), 0.06);
+  color: var(--fg);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.tr-ghost {
+  background: transparent;
+  border-color: rgba(var(--fg-rgb), 0.1);
+  color: rgba(var(--fg-rgb), 0.78);
+}
+
+.tr-icon-btn {
+  width: 24px;
+  padding: 0;
+}
+
+.tr-icon-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.tr-icon-btn[aria-expanded="true"] {
+  border-color: rgba(var(--accent), 0.6);
+  background: rgba(var(--accent), 0.16);
+}
+
+.tr-action:hover,
+.tr-swap:hover {
+  background: rgba(var(--fg-rgb), 0.12);
+}
+
+.tr-primary {
+  border-color: transparent;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.tr-primary:hover {
+  background: rgba(var(--fg-rgb), 0.82);
+}
+
+.tr-action:disabled,
+.tr-swap:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tr-controls {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.tr-controls select,
+.tr-settings-fields select,
+.tr-settings-fields input {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 29px;
+  padding: 0 9px;
+  border: 1px solid rgba(var(--fg-rgb), 0.14);
+  border-radius: 8px;
+  background: rgba(var(--fg-rgb), 0.06);
+  color: var(--fg);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 11px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tr-controls select,
+.tr-settings-fields select {
+  padding: 0 24px 0 8px;
+  background: rgba(0, 0, 0, 0.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b919c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center / 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.tr-controls select:hover:not(:disabled),
+.tr-settings-fields select:hover:not(:disabled) {
+  background-color: rgba(var(--fg-rgb), 0.09);
+  border-color: rgba(var(--fg-rgb), 0.22);
+}
+
+.tr-controls select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tr-controls option,
+.tr-controls optgroup,
+.tr-settings-fields option {
+  background-color: var(--bg, #111);
+  color: var(--fg, #fff);
+}
+
+.tr-controls option:checked,
+.tr-settings-fields option:checked {
+  background-color: rgb(var(--accent));
+  color: #fff;
+}
+
+.p-translate[data-provider="google"] #tr-load,
+.p-translate[data-provider="google"] .tr-libre-only {
+  display: none;
+}
+
+.tr-swap {
+  min-width: 26px;
+  padding: 0;
+  font-size: 15px;
+}
+
+.tr-settings {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border: 1px solid rgba(var(--fg-rgb), 0.09);
+  border-radius: 9px;
+  background: rgba(var(--fg-rgb), 0.03);
+  color: rgba(var(--fg-rgb), 0.72);
+  font-size: 9px;
+}
+
+.tr-settings-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 7px;
+}
+
+.tr-settings-fields label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tr-workspace {
+  display: grid;
+  flex: 1 1 54px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+  min-height: 44px;
+}
+
+.tr-workspace textarea,
+.tr-output {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 9px 11px;
+  overflow: auto;
+  border: 1px solid rgba(var(--fg-rgb), 0.1);
+  border-radius: 10px;
+  background: rgba(var(--fg-rgb), 0.035);
+  color: var(--fg);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.45;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tr-workspace textarea::placeholder {
+  color: rgba(var(--fg-rgb), 0.4);
+}
+
+.tr-output {
+  color: rgba(var(--fg-rgb), 0.9);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.tr-output.is-empty {
+  color: rgba(var(--fg-rgb), 0.4);
+}
+
+.tr-status {
+  flex: 0 0 auto;
+  min-height: 11px;
+  line-height: 1.25;
+}
+
+.tr-status[data-state="error"] {
+  color: #ff9a9a;
+}
+
+.tr-status[data-state="ok"] {
+  color: #78ddb5;
+}
+
+.tr-settings-fields input:focus-visible,
+.tr-controls select:focus-visible,
+.tr-workspace textarea:focus-visible,
+.tr-action:focus-visible,
+.tr-swap:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
+}

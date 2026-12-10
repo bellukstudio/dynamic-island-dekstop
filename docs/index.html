@@ -493,6 +493,7 @@ npm run tauri build</code></pre></div></div>
           <div class="prose">
             <p>Rust membaca <code>config.toml</code> dan menyediakan pengaturannya ke frontend sebagai <code>window.__CFG__</code>. Nilai kosong menggunakan default di <code>main.ts</code>.</p>
             <p>Hapus ID halaman untuk menyembunyikannya atau tambahkan agar tampil di hub. Perubahan Pengaturan diteruskan melalui event <code>config-changed</code>.</p>
+            <p>Halaman <code>translate</code> memakai endpoint LibreTranslate yang dipilih pengguna. Halaman <code>prompter</code> menyimpan teks dan kecepatan gulir secara lokal.</p>
             <p>Posisi notch yang diseret disimpan di bagian <code>[position]</code> melalui <code>custom</code>, <code>x</code>, dan <code>y</code>.</p>
             <p>Mode Ramadan memakai halaman <code>prayer</code>, jadi pastikan ID itu ada di daftar <code>pages</code>. Mode rapat bergantung pada indikator privasi (<code>privacy</code>) agar kamera dan mikrofon terdeteksi.</p>
           </div>
@@ -501,7 +502,7 @@ pages = [
   "media", "clock", "weather", "battery", "timer",
   "quick", "tools", "stats", "reminder", "notes",
   "clipboard", "shelf", "lyrics", "privacy", "prayer",
-  "currency"
+  "currency", "translate", "prompter"
 ]
 
 [appearance]

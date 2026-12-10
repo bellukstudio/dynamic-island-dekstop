@@ -24,8 +24,8 @@
 /* ---------- bubble di dasar layar ---------- */
 #notch[data-view="bottomIdle"] {
   width: 80px;
-  height: 44px;
-  border-radius: 44px 44px 0 0 !important;
+  height: 60px;
+  border-radius: 60px 60px 0 0 !important;
 }
 #notch[data-view="bottomMedia"] {
   width: 120px;
@@ -42,7 +42,7 @@
 }
 #notch[data-view="bottomIdle"] .l-idle {
   width: 80px;
-  height: 44px;
+  height: 60px;
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) scale(1);
