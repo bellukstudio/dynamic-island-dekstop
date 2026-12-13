@@ -490,7 +490,6 @@ pub fn run() {
                 std::env::set_var(
                     "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
                     "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider \
-                     --js-flags=--max-old-space-size=128 \
                      --disk-cache-size=10485760 \
                      --media-cache-size=10485760 \
                      --autoplay-policy=no-user-gesture-required \
