@@ -57,7 +57,7 @@
 .p-media {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
   padding: 12px 20px 24px 16px;
 }
@@ -103,12 +103,16 @@
 .m-lyrics-pane .ly-scroll {
   flex: 1;
   min-height: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .m-lyrics-pane #ly-lines {
   padding: 22px 4px;
 }
 .m-lyrics-pane .ly-l {
   padding: 4px 0;
+  color: rgba(var(--fg-rgb), 0.72);
+  font-weight: 600;
   font-size: 13px;
   line-height: 1.3;
 }
