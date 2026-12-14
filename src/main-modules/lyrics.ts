@@ -24,6 +24,7 @@ export function register(ctx: Record<string, any>): void {
       ctx.lyKey = key;
       ctx.ly = null;
       const token = ++ctx.lyToken;
+      ctx.lyWasManual = false;
       if (!key) {
           ctx.lyState = "idle";
           ctx.updateCompactLyric();
@@ -49,6 +50,7 @@ export function register(ctx: Record<string, any>): void {
   };
   ctx.renderLyrics = function renderLyrics() {
       ctx.lyLines.classList.toggle("plain", !!ctx.ly && !ctx.ly.synced);
+      ctx.lyScroll.scrollTop = 0;
       ctx.lyLines.replaceChildren();
       ctx.lyIdx = -2;
       ctx.updateCompactLyric();
@@ -166,17 +168,23 @@ export function register(ctx: Record<string, any>): void {
               return;
           const max = ctx.lyScroll.scrollHeight - ctx.lyScroll.clientHeight;
           ctx.lyScroll.scrollTop = Math.max(0, Math.min(1, ctx.nowPos() / ctx.clockLen)) * max;
+          ctx.lyWasManual = manual;
           return;
       }
       const i = ctx.lyIndex();
-      if (i === ctx.lyIdx && !force)
+      if (i === ctx.lyIdx && !force) {
+          if (!manual && ctx.lyWasManual)
+              ctx.centerLyric(false);
+          ctx.lyWasManual = manual;
           return;
+      }
       ctx.lyIdx = i;
       ctx.lyLines.querySelector(".cur")?.classList.remove("cur");
       const el = i >= 0 ? ctx.lyLines.querySelectorAll(".ly-l")[i] : undefined;
       el?.classList.add("cur");
       if (!manual || force)
           ctx.centerLyric(force);
+      ctx.lyWasManual = manual;
   };
 }
 
@@ -190,6 +198,7 @@ export function init(ctx: Record<string, any>): void {
   ctx.lyState = "idle";
   ctx.lyToken = 0;
   ctx.lyIdx = -2;
+  ctx.lyWasManual = false;
   ctx.LY_LEAD = 0.3;
   ctx.lyLines = ctx.$("ly-lines");
   ctx.lyScroll = ctx.$("ly-scroll");
