@@ -429,6 +429,27 @@ fn logical_inner(window: &tauri::Window) -> tauri::Result<(f64, f64)> {
     Ok((size.width as f64 / scale, size.height as f64 / scale))
 }
 
+#[cfg(windows)]
+fn set_memory_low(webview: &tauri::Webview, low: bool) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::*;
+    use windows_core::Interface;
+
+    let _ = webview.with_webview(move |pw| unsafe {
+        let level = if low {
+            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+        } else {
+            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+        };
+        if let Ok(core) = pw
+            .controller()
+            .CoreWebView2()
+            .and_then(|c| c.cast::<ICoreWebView2_19>())
+        {
+            let _ = core.SetMemoryUsageTargetLevel(level);
+        }
+    });
+}
+
 /// Mengatur ulang posisi/ukuran semua webview sesuai VIEW saat ini.
 fn apply_layout(app: &tauri::AppHandle) {
     let Some(window) = app.get_window(MANAGER) else {
@@ -448,6 +469,8 @@ fn apply_layout(app: &tauri::AppHandle) {
     }
     for account in 1u8..=2 {
         if let Some(webview) = app.get_webview(&account_label(account)) {
+            #[cfg(windows)]
+              set_memory_low(&webview, view != account);
             if view == account {
                 let _ = webview.set_position(tauri::LogicalPosition::new(0.0, TAB_H));
                 let _ = webview.set_size(tauri::LogicalSize::new(w, (h - TAB_H).max(1.0)));
